@@ -17,6 +17,7 @@
 3. `main`へのpushごとにActionsが自動公開し、公開URLはSettings → Pagesに表示されます。通常は `https://<ユーザー名>.github.io/<リポジトリ名>/` です。
 4. Firebaseプロジェクト `meme-hall-of-fame-pyonsia04` にRealtime Database（シンガポール）と匿名ログインを設定済みです。プロジェクトはSpark（無料）プランで運用してください。
 5. 公開済みRealtime Databaseルールは `database.rules.json` に記録しています。認証済み利用者は各ミームへ自分の匿名IDで一度だけ投票できます。
+
 HTMLにはFirebase Webアプリの公開用設定が含まれます。これはサーバー秘密鍵ではありません。Firebaseセキュリティルールを必ず設定し、Admin SDK鍵などの秘密情報は公開リポジトリへ入れないでください。
 
 ## 更新方法
@@ -27,7 +28,7 @@ HTMLにはFirebase Webアプリの公開用設定が含まれます。これは�
 
 - 図鑑・年表・検索・ジャンル絞り込みが表示される。
 - 匿名認証後、ランキング票数が読み込まれ投票できる。
-- Firebaseエラー時はAnonymous認証、Authorized domains、Realtime Databaseルールを確認する。
+- Firebaseエラー時はAnonymous認証とRealtime Databaseルールを確認する。
 - 同じ匿名ブラウザーIDでは同じミームに一度だけ投票できます。別ブラウザーや端末では別IDになるため、厳密な不正投票防止ではありません。
 - リクエストフォームの回答はGoogleフォーム側で確認します。
 - 画像や動画を追加する場合は、権利と出典を確認してください。
