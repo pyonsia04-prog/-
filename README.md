@@ -14,8 +14,8 @@
 
 1. GitHubで公開リポジトリを作り、このフォルダーの中身をリポジトリの最上位に置きます（`.github`フォルダーも含めます）。
 2. GitHubの **Settings → Pages → Build and deployment** で、公開元を **GitHub Actions** にします。
-3. `main`へpushするとActionsが公開します。完了後、リポジトリの **Settings → Pages** またはActionsの実行結果にURLが表示されます。通常は `https://<ユーザー名>.github.io/<リポジトリ名>/` です。
-4. [Firebase Console](https://console.firebase.google.com/)で対象プロジェクト `meme-hall-of-fame-fa4a6` を開き、**Authentication → Sign-in method** で **Anonymous** を有効にします。
+3. 初回はリポジトリの **Settings → Pages → Build and deployment** でSourceを **GitHub Actions** に選んで保存します。`main`へのpushごとにActionsが自動公開し、URLはSettings → Pagesに表示されます。通常は `https://<ユーザー名>.github.io/<リポジトリ名>/` です。
+4. [Firebase Console](https://console.firebase.google.com/)で対象プロジェクト `meme-hall-of-fame-pyonsia04` を開きます。Realtime Databaseはシンガポール（asia-southeast1）で作成済みです。**Authentication → Sign-in method** で **Anonymous** を有効にします（新しい投票用プロジェクトでは設定済みです）。
 5. **Realtime Database → Rules** に `firebase-rules.json` の内容を貼り付けて公開します。ルールはログイン済み利用者に対して各ミームへの自分の匿名IDでの一度だけの投票を許可します。
 6. **Authentication → Settings → Authorized domains** にGitHub Pagesのホスト名（例 `your-name.github.io`）を追加します。`https://`やリポジトリ名のパスは含めません。
 7. FirebaseプロジェクトのプランがSparkであることを確認します。課金アカウントをリンクせずに運用してください。
