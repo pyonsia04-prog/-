@@ -42,7 +42,7 @@
 .monthly-archive-select{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:white;color:var(--ink)}
 @media(max-width:620px){.monthly-winners{grid-template-columns:1fr}.monthly-panel{padding:14px}.monthly-scroll .vote-button{font-size:11px;padding:0 8px}}
 </style>
-<style id="catalog-style">.catalog-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0;color:var(--muted)}.catalog-controls span{margin-right:auto}.catalog-controls select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:white}.catalog-pages{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}.catalog-pages button,.catalog-pages span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;font:inherit;color:var(--muted)}.catalog-pages button{border:0;border-radius:50%;background:transparent;cursor:pointer}.catalog-pages button:hover:not(:disabled){background:var(--blue-soft)}.catalog-pages button[aria-current="page"]{background:var(--ink);color:white}.catalog-pages button:disabled{opacity:.35;cursor:default}.footer-socials{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:16px}.footer-socials .x-link{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#111;color:white}</style><link rel="stylesheet" href="community.css?v=1.9"></head>
+<style id="catalog-style">.catalog-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0;color:var(--muted)}.catalog-controls span{margin-right:auto}.catalog-controls select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:white}.catalog-pages{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}.catalog-pages button,.catalog-pages span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;font:inherit;color:var(--muted)}.catalog-pages button{border:0;border-radius:50%;background:transparent;cursor:pointer}.catalog-pages button:hover:not(:disabled){background:var(--blue-soft)}.catalog-pages button[aria-current="page"]{background:var(--ink);color:white}.catalog-pages button:disabled{opacity:.35;cursor:default}.footer-socials{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:16px}.footer-socials .x-link{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#111;color:white}</style><link rel="stylesheet" href="community.css?v=2.0"></head>
 <body>
   <div class="topline"></div>
   <header>
@@ -158,27 +158,59 @@
       <div class="section-head"><div><div class="section-kicker">Community</div><h2>交流広場</h2></div><p>クイズに挑戦して、感想やお気に入りを楽しみましょう。</p><a class="quiet-button" href="#badge-catalog">バッジ図鑑を見る ↘</a></div>
       <div class="community-grid">
         <div class="community-panel" id="meme-quiz">
-          <h3>ミームクイズ</h3><p>図鑑の説明やセリフの手がかりから元ネタを選ぶ、全10問のクイズです。</p>
+          <h3>ミームクイズ</h3><p>元ネタ、ジャンル、○×から好きな形式で挑戦できます。</p>
+          <div class="quiz-settings">
+            <label for="quiz-mode">出題モード</label>
+            <select id="quiz-mode"><option value="mixed">ミックス</option><option value="origin">元ネタ当て</option><option value="genre">ジャンル当て</option><option value="boolean">○×クイズ</option><option value="picture">イラスト当て</option></select>
+            <label for="quiz-difficulty">難易度</label>
+            <select id="quiz-difficulty"><option value="easy">やさしい</option><option value="normal" selected>普通</option><option value="hard">難しい</option></select>
+            <label for="quiz-count">問題数</label>
+            <select id="quiz-count"><option value="5">5問</option><option value="10" selected>10問</option><option value="15">15問</option><option value="20">20問</option></select>
+          </div>
+          <p class="community-muted">難易度で選択肢の数が変わります。○×は2択です。イラスト当ては5問か10問を選べます。ランキング公開はミックス・普通・10問が対象です。</p>
           <p id="quiz-progress" class="community-muted">準備ができたら開始してください。</p>
-          <p id="quiz-clue"></p><div id="quiz-answers" class="community-answers"></div>
+          <p id="quiz-clue"></p><div id="quiz-art" class="quiz-art" hidden></div><div id="quiz-answers" class="community-answers"></div>
           <p id="quiz-feedback" role="status"></p>
           <div class="community-actions"><button id="quiz-start" type="button">クイズ開始</button><button id="quiz-next" type="button" hidden>次の問題</button><button id="quiz-share" type="button" hidden>結果を公開する</button></div>
-          <details><summary>正解数ランキング</summary><p class="community-muted">公開した GitHub アカウントごとの最高正解数です。自己申告の結果を集計します。</p><ol id="quiz-ranking" class="community-list"><li>公開投稿を読み込んでください。</li></ol></details>
+          <details id="quiz-review-panel" hidden><summary>今回の解説を見る</summary><ol id="quiz-review" class="community-list"></ol></details>
+          <details><summary>正解数ランキング</summary><p class="community-muted">ミックス・普通・10問の公開結果を GitHub アカウントごとに集計します。自己申告の結果です。</p><ol id="quiz-ranking" class="community-list"><li>公開投稿を読み込んでください。</li></ol></details>
         </div>
+
         <div class="community-panel" id="personal-profile">
           <h3>マイプロフィール</h3><p class="community-muted">このブラウザーに保存します。別の端末へはファイルで移行できます。</p>
           <label for="profile-name">表示名</label><input id="profile-name" maxlength="30" placeholder="名前を入力">
           <div class="community-actions"><button id="profile-save" type="button">保存</button><button id="profile-export" type="button">記録を保存</button><label for="profile-import">記録を読み込む</label><input id="profile-import" type="file" accept=".json,application/json"></div>
-          <h4>獲得バッジ</h4><p id="profile-badges"></p><details id="badge-catalog" open><summary>バッジ図鑑 <span id="badge-count">全10種類</span></summary><p class="community-muted">全バッジの条件と獲得状況を確認できます。獲得したバッジは記録に残ります。</p><ul id="badge-list" class="badge-list"><li class="badge-card"><span class="badge-icon" aria-hidden="true">☆</span><div><strong>収集家</strong><p>お気に入りを1件登録する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">◇</span><div><strong>コレクター</strong><p>お気に入りを5件登録する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">◆</span><div><strong>図鑑コレクター</strong><p>お気に入りを10件登録する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">?</span><div><strong>クイズ参加</strong><p>クイズを1回完走する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">◎</span><div><strong>クイズ通</strong><p>クイズで5問以上正解する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">★</span><div><strong>クイズ満点</strong><p>クイズで10問正解する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">♜</span><div><strong>クイズ常連</strong><p>クイズを5回完走する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">✓</span><div><strong>投票参加</strong><p>人気投票を1回記録する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">✦</span><div><strong>投票常連</strong><p>投票を5回記録する</p></div></li>
-<li class="badge-card"><span class="badge-icon" aria-hidden="true">✉</span><div><strong>リクエスト参加</strong><p>申請送信を履歴に記録する</p></div></li></ul></details>
+          <h4>獲得バッジ</h4><p id="profile-badges"></p><details id="badge-catalog" open><summary>バッジ図鑑 <span id="badge-count">全31種類</span></summary><p class="community-muted">全バッジの条件と獲得状況を確認できます。獲得したバッジは記録に残ります。</p><div id="badge-filters" class="badge-filters" hidden><label for="badge-category">分類</label><select id="badge-category"><option value="all">すべて</option><option>お気に入り</option><option>クイズ</option><option>投票・申請</option></select><label for="badge-status">獲得状況</label><select id="badge-status"><option value="all">すべて</option><option value="true">獲得済み</option><option value="false">未獲得</option></select><span id="badge-filter-count" class="community-muted" role="status"></span></div><ul id="badge-list" class="badge-list"><li class="badge-card" data-category="お気に入り"><span class="badge-icon" aria-hidden="true">☆</span><div><strong>収集家</strong><p>お気に入りを1件登録する</p></div></li>
+<li class="badge-card" data-category="お気に入り"><span class="badge-icon" aria-hidden="true">◇</span><div><strong>コレクター</strong><p>お気に入りを5件登録する</p></div></li>
+<li class="badge-card" data-category="お気に入り"><span class="badge-icon" aria-hidden="true">◆</span><div><strong>図鑑コレクター</strong><p>お気に入りを10件登録する</p></div></li>
+<li class="badge-card" data-category="お気に入り"><span class="badge-icon" aria-hidden="true">✦</span><div><strong>収蔵マニア</strong><p>お気に入りを25件登録する</p></div></li>
+<li class="badge-card" data-category="お気に入り"><span class="badge-icon" aria-hidden="true">♛</span><div><strong>収蔵の達人</strong><p>お気に入りを50件登録する</p></div></li>
+<li class="badge-card" data-category="お気に入り"><span class="badge-icon" aria-hidden="true">◈</span><div><strong>ジャンル探訪</strong><p>お気に入りに3ジャンルを含める</p></div></li>
+<li class="badge-card" data-category="お気に入り"><span class="badge-icon" aria-hidden="true">⬡</span><div><strong>ジャンル横断</strong><p>お気に入りに6ジャンルを含める</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">?</span><div><strong>クイズ参加</strong><p>クイズを1回完走する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">♜</span><div><strong>クイズ常連</strong><p>クイズを5回完走する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">♟</span><div><strong>クイズ研究員</strong><p>クイズを15回完走する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">♛</span><div><strong>クイズ博士</strong><p>クイズを30回完走する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">◎</span><div><strong>クイズ通</strong><p>1回のクイズで5問以上正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">★</span><div><strong>クイズ満点</strong><p>1回のクイズで全問正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">♕</span><div><strong>満点王</strong><p>20問クイズで全問正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">✎</span><div><strong>正解メモ</strong><p>累計25問正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">✧</span><div><strong>正解コレクター</strong><p>累計100問正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">✺</span><div><strong>正解の達人</strong><p>累計300問正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">③</span><div><strong>三連続</strong><p>3問連続で正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">⑤</span><div><strong>五連続</strong><p>5問連続で正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">⑩</span><div><strong>十連続</strong><p>10問連続で正解する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">△</span><div><strong>三種のクイズ</strong><p>3種類の出題形式を経験する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">♧</span><div><strong>挑戦者</strong><p>3種類のモードで完走する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">⚑</span><div><strong>難問挑戦</strong><p>難しいで1回完走する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">☀</span><div><strong>三日学習</strong><p>3日分のクイズ記録を残す</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">☼</span><div><strong>一週間学習</strong><p>7日分のクイズ記録を残す</p></div></li>
+<li class="badge-card" data-category="投票・申請"><span class="badge-icon" aria-hidden="true">✓</span><div><strong>投票参加</strong><p>人気投票を1回記録する</p></div></li>
+<li class="badge-card" data-category="投票・申請"><span class="badge-icon" aria-hidden="true">✦</span><div><strong>投票常連</strong><p>投票を5回記録する</p></div></li>
+<li class="badge-card" data-category="投票・申請"><span class="badge-icon" aria-hidden="true">✸</span><div><strong>投票の達人</strong><p>投票を20回記録する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">▧</span><div><strong>絵解き入門</strong><p>イラストクイズを1回完走する</p></div></li>
+<li class="badge-card" data-category="クイズ"><span class="badge-icon" aria-hidden="true">▣</span><div><strong>絵解き名人</strong><p>イラストクイズで10問正解する</p></div></li>
+<li class="badge-card" data-category="投票・申請"><span class="badge-icon" aria-hidden="true">✉</span><div><strong>リクエスト参加</strong><p>申請送信を履歴に記録する</p></div></li></ul></details>
           <details><summary>お気に入り</summary><ul id="profile-favorites" class="community-list"></ul></details>
           <details><summary>投票・申請履歴</summary><p class="community-muted">この機能の利用開始後の人気投票と、申請フォームを開いた記録や手動の送信記録です。</p><ul id="profile-history" class="community-list"></ul></details>
         </div>
@@ -203,6 +235,7 @@
 
     <section id="patch-notes" class="wrap" aria-labelledby="patch-title">
       <div class="section-head"><div><div class="section-kicker">Release notes</div><h2 id="patch-title">パッチノート</h2></div><p>図鑑と年表の更新履歴です。</p></div>
+      <article class="patch-entry"><div class="patch-version">Ver. 2.0</div><h3>クイズとバッジ図鑑を拡充</h3><ul><li>元ネタ・ジャンル・○×・イラスト・ミックスの5モード、3段階の難易度、5〜20問を選べます。</li><li>解答の解説と最大連続正解を表示します。</li><li>バッジを全31種類に拡充し、分類と獲得状況で絞り込めます。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.9</div><h3>バッジ一覧の表示を修正</h3><p>バッジ名と獲得条件をページに直接表示し、読み込み時も一覧を確認できるようにしました。</p></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.8</div><h3>バッジ図鑑を追加</h3><ul><li>全10種類のバッジの獲得条件、進捗、獲得状況をプロフィールから確認できます。</li><li>お気に入り、クイズ、投票、申請のバッジを追加しました。獲得済みバッジは記録に残ります。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.7</div><h3>交流広場と今日のミームを追加</h3><ul><li>10問のミームクイズと公開結果のランキングを追加しました。</li><li>コメント、通報、管理用の非表示機能を追加しました。</li><li>ブラウザー保存のプロフィール、お気に入り、投票・申請操作の履歴、バッジを追加しました。</li><li>日本時間で毎日切り替わる今日のミームをトップに掲載しました。</li></ul></article>
@@ -853,7 +886,9 @@
 })();
 
 </script>
-<script src="community.js?v=1.9"></script>
+<script src="quiz-art.js?v=2.0"></script>
+<script src="quiz-engine.js?v=2.0"></script>
+<script src="community.js?v=2.0"></script>
 </body>
 </html>
 

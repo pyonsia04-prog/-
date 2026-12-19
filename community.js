@@ -16,7 +16,11 @@
     p.favorites=Array.isArray(value.favorites)?[...new Set(value.favorites.filter(id=>byId.has(id)))]:[];
     p.votes=Array.isArray(value.votes)?value.votes.filter(v=>v&&byId.has(v.id)&&['人気','月間'].includes(v.type)).slice(-500):[];
     p.requests=Array.isArray(value.requests)?value.requests.filter(v=>v&&typeof v.date==='string').slice(-200):[];
-    p.rounds=Array.isArray(value.rounds)?value.rounds.filter(v=>v&&Number.isInteger(v.score)&&v.score>=0&&v.score<=10&&typeof v.date==='string').slice(-500):[];
+    p.rounds=Array.isArray(value.rounds)?value.rounds.filter(r=>r&&Number.isInteger(r.score)&&r.score>=0&&r.score<=(r.total||10)&&[5,10,15,20].includes(r.total||10)&&typeof r.date==='string').slice(-500).map(r=>({
+      score:r.score,total:r.total||10,date:r.date,mode:['mixed','origin','genre','boolean','picture'].includes(r.mode)?r.mode:'legacy',
+      difficulty:['easy','normal','hard'].includes(r.difficulty)?r.difficulty:'normal',streak:Number.isInteger(r.streak)?Math.max(0,Math.min(r.streak,r.total||10)):0,
+      types:Array.isArray(r.types)?r.types.filter(t=>['origin','genre','boolean','picture'].includes(t)):[]
+    })):[];
     return p;
   }
   let profile=empty();
@@ -52,21 +56,51 @@
     });
   }
   function badgeDefinitions(p){
-    const best=Math.max(0,...p.rounds.map(r=>r.score));
+    const rounds=p.rounds;
+    const best=Math.max(0,...rounds.map(r=>r.score));
+    const total=rounds.reduce((n,r)=>n+r.score,0);
+    const streak=Math.max(0,...rounds.map(r=>r.streak||0));
+    const perfect=rounds.filter(r=>r.score===(r.total||10));
+    const types=new Set(rounds.flatMap(r=>r.types||[])).size;
+    const modes=new Set(rounds.map(r=>r.mode||'legacy').filter(m=>m!=='legacy')).size;
+    const days=new Set(rounds.map(r=>r.date)).size;
+    const genres=new Set(p.favorites.flatMap(id=>byId.get(id)?.genres||[])).size;
     const submitted=p.requests.filter(r=>r.kind==='submitted').length;
     return [
-      ['collector','収集家','☆','お気に入りを1件登録する',p.favorites.length,1],
-      ['collection5','コレクター','◇','お気に入りを5件登録する',p.favorites.length,5],
-      ['collection10','図鑑コレクター','◆','お気に入りを10件登録する',p.favorites.length,10],
-      ['quiz','クイズ参加','?','クイズを1回完走する',p.rounds.length,1],
-      ['quiz5','クイズ通','◎','クイズで5問以上正解する',best,5],
-      ['quiz10','クイズ満点','★','クイズで10問正解する',best,10],
-      ['quizRounds','クイズ常連','♜','クイズを5回完走する',p.rounds.length,5],
-      ['vote','投票参加','✓','人気投票を1回記録する',p.votes.length,1],
-      ['vote5','投票常連','✦','投票を5回記録する',p.votes.length,5],
-      ['request','リクエスト参加','✉','申請送信を履歴に記録する',submitted,1]
-    ].map(([id,name,icon,condition,current,target])=>({id,name,icon,condition,current,target}));
+      ['collector','収集家','☆','お気に入りを1件登録する',p.favorites.length,1,'お気に入り'],
+      ['collection5','コレクター','◇','お気に入りを5件登録する',p.favorites.length,5,'お気に入り'],
+      ['collection10','図鑑コレクター','◆','お気に入りを10件登録する',p.favorites.length,10,'お気に入り'],
+      ['collection25','収蔵マニア','✦','お気に入りを25件登録する',p.favorites.length,25,'お気に入り'],
+      ['collection50','収蔵の達人','♛','お気に入りを50件登録する',p.favorites.length,50,'お気に入り'],
+      ['genre3','ジャンル探訪','◈','お気に入りに3ジャンルを含める',genres,3,'お気に入り'],
+      ['genre6','ジャンル横断','⬡','お気に入りに6ジャンルを含める',genres,6,'お気に入り'],
+      ['quiz','クイズ参加','?','クイズを1回完走する',rounds.length,1,'クイズ'],
+      ['quizRounds','クイズ常連','♜','クイズを5回完走する',rounds.length,5,'クイズ'],
+      ['quiz15','クイズ研究員','♟','クイズを15回完走する',rounds.length,15,'クイズ'],
+      ['quiz30','クイズ博士','♛','クイズを30回完走する',rounds.length,30,'クイズ'],
+      ['quiz5','クイズ通','◎','1回のクイズで5問以上正解する',best,5,'クイズ'],
+      ['quiz10','クイズ満点','★','1回のクイズで全問正解する',perfect.length,1,'クイズ'],
+      ['perfect20','満点王','♕','20問クイズで全問正解する',perfect.filter(r=>r.total===20).length,1,'クイズ'],
+      ['total25','正解メモ','✎','累計25問正解する',total,25,'クイズ'],
+      ['total100','正解コレクター','✧','累計100問正解する',total,100,'クイズ'],
+      ['total300','正解の達人','✺','累計300問正解する',total,300,'クイズ'],
+      ['streak3','三連続','③','3問連続で正解する',streak,3,'クイズ'],
+      ['streak5','五連続','⑤','5問連続で正解する',streak,5,'クイズ'],
+      ['streak10','十連続','⑩','10問連続で正解する',streak,10,'クイズ'],
+      ['types3','三種のクイズ','△','3種類の出題形式を経験する',types,3,'クイズ'],
+      ['modes3','挑戦者','♧','3種類のモードで完走する',modes,3,'クイズ'],
+      ['hard','難問挑戦','⚑','難しいで1回完走する',rounds.filter(r=>r.difficulty==='hard').length,1,'クイズ'],
+      ['days3','三日学習','☀','3日分のクイズ記録を残す',days,3,'クイズ'],
+      ['days7','一週間学習','☼','7日分のクイズ記録を残す',days,7,'クイズ'],
+      ['vote','投票参加','✓','人気投票を1回記録する',p.votes.length,1,'投票・申請'],
+      ['vote5','投票常連','✦','投票を5回記録する',p.votes.length,5,'投票・申請'],
+      ['vote20','投票の達人','✸','投票を20回記録する',p.votes.length,20,'投票・申請'],
+      ['picture','絵解き入門','▧','イラストクイズを1回完走する',rounds.filter(r=>r.mode==='picture').length,1,'クイズ'],
+      ['picture10','絵解き名人','▣','イラストクイズで10問正解する',Math.max(0,...rounds.filter(r=>r.mode==='picture').map(r=>r.score)),10,'クイズ'],
+      ['request','リクエスト参加','✉','申請送信を履歴に記録する',submitted,1,'投票・申請']
+    ].map(([id,name,icon,condition,current,target,category])=>({id,name,icon,condition,current,target,category}));
   }
+
   function renderBadges(){
     const definitions=badgeDefinitions(profile);
     const previous=new Set(profile.earned);
@@ -81,13 +115,25 @@
     const list=$('badge-list');list.replaceChildren();
     for(const b of definitions){
       const unlocked=previous.has(b.id);
-      const item=node('li',undefined,'badge-card'+(unlocked?' is-earned':''));
+      const item=node('li',undefined,'badge-card'+(unlocked?' is-earned':''));item.dataset.category=b.category;item.dataset.earned=String(unlocked);
       const icon=node('span',b.icon,'badge-icon');icon.setAttribute('aria-hidden','true');
       const body=node('div');body.append(node('strong',b.name),node('p',b.condition),node('span',unlocked?'獲得済み':'未獲得 ・ '+Math.min(b.current,b.target)+' / '+b.target,'badge-state'));
       const progress=node('progress');progress.max=b.target;progress.value=unlocked?b.target:Math.min(b.current,b.target);progress.setAttribute('aria-label',b.name+'の獲得進捗');body.append(progress);
       item.append(icon,body);list.append(item);
     }
+    filterBadges();
   }
+  function filterBadges(){
+    const category=$('badge-category').value||'all',status=$('badge-status').value||'all';
+    let count=0;
+    for(const item of $('badge-list').children){
+      const visible=(category==='all'||item.dataset.category===category)&&(status==='all'||item.dataset.earned===status);
+      item.hidden=!visible;if(visible)count++;
+    }
+    $('badge-filter-count').textContent=count+'種類を表示';
+  }
+  for(const id of ['badge-category','badge-status'])$(id).addEventListener('change',filterBadges);
+  $('badge-filters').hidden=false;
   function renderProfile(){
     $('profile-name').value=profile.name;
     renderBadges();
@@ -154,72 +200,73 @@
     $('daily-comment').onclick=()=>openComments(e.id);
     updateFavoriteButtons();
   }
-  // Clues are short descriptions of the catalog entries.
-  const clues=[
-    ['HOF-001','柴犬の写真と、英語を崩した独特の言葉づかい。'],
-    ['EX-03','火に囲まれた犬が平静を装っている漫画の一コマ。'],
-    ['EX-86','不機嫌そうな表情で知られる猫の写真。'],
-    ['EX-99','別のリンクを装い、80年代の男性歌手のMVへ誘導するいたずら。'],
-    ['EX-08','ちょんまげ小僧のメンバーが自己紹介で使う言葉。'],
-    ['EX-38','コンビニの店内放送で大学の魅力を勢いよく紹介するCM。'],
-    ['EX-49','クイズ王の河野玄斗さんに結びつく、相手への一言。'],
-    ['EX-65','Google Pixel の写真編集機能を紹介するCMのフレーズ。'],
-    ['EX-67','ボールを相手のゴールへ飛ばす対戦玩具のCM。'],
-    ['EX-73','ハンバーガー店のキャラクターが踊るCMで知られる掛け声。'],
-    ['EX-158','「やられたらやり返す、〇〇だ！」。銀行員を主人公にしたドラマの台詞。'],
-    ['EX-160','東進ハイスクールの林修さんのCMで広まった問いと答え。'],
-    ['EX-174','オリックス時代の糸井嘉男選手がキャプテンについて話す場面。'],
-    ['EX-185','プロ野球の村上宗隆選手に結びつく短いツッコミ。'],
-    ['EX-210','「お前はもう……」と続く、『北斗の拳』のケンシロウの台詞。'],
-    ['EX-213','2007年に発売された歌声合成ソフトのバーチャル・シンガー。'],
-    ['EX-260','掲示板で「ぬるぽ」と書かれた後に返す掛け合い。']
-  ].filter(([id])=>byId.has(id));
-  function shuffle(a){
-    const result=a.slice();
-    for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
-    return result;
-  }
-  let questions=[],index=0,score=0,answered=false,finished=false;
+  let questions=[],index=0,score=0,answered=false,finished=false,streak=0,bestStreak=0,session={},review=[];
+  const settingIds=['quiz-mode','quiz-difficulty','quiz-count'];
+  function setQuizSettings(disabled){for(const id of settingIds)$(id).disabled=disabled;}
   function startQuiz(){
-    questions=shuffle(clues).slice(0,10);index=0;score=0;answered=false;finished=false;
-    showQuestion();
+    session={
+      mode:$('quiz-mode').value||'mixed',
+      difficulty:$('quiz-difficulty').value||'normal',
+      count:Number($('quiz-count').value)||10
+    };
+    questions=globalThis.MemeQuiz.create(entries,session.mode,session.difficulty,session.count);
+    index=0;score=0;streak=0;bestStreak=0;answered=false;finished=false;review=[];
+    $('quiz-review-panel').hidden=true;$('quiz-review').replaceChildren();
+    setQuizSettings(true);showQuestion();
   }
   function showQuestion(){
     const answers=$('quiz-answers');answers.replaceChildren();
     $('quiz-next').hidden=true;$('quiz-start').hidden=true;$('quiz-share').hidden=true;
     if(index>=questions.length){
       finished=true;
-      $('quiz-progress').textContent='終了 ・ '+score+' / '+questions.length+' 問正解';
-      $('quiz-clue').textContent='お疲れさまでした。';
-      $('quiz-feedback').textContent='結果はこのブラウザーに保存されます。';
-      profile.rounds.push({score,date:dayKey()});save();
-      $('quiz-start').hidden=false;
-      $('quiz-share').hidden=questions.length!==10;
-      return;
+      $('quiz-progress').textContent='終了 ・ '+score+' / '+questions.length+' 問正解 ・ 最大連続正解 '+bestStreak;
+      $('quiz-clue').textContent='結果と解説を確認できます。';$('quiz-art').replaceChildren();
+      $('quiz-feedback').textContent='結果をプロフィールに保存しました。';
+      profile.rounds.push({score,total:questions.length,mode:session.mode,difficulty:session.difficulty,streak:bestStreak,types:[...new Set(questions.map(q=>q.type))],date:dayKey()});
+      profile.rounds=profile.rounds.slice(-500);save();
+      const list=$('quiz-review');list.replaceChildren();
+      for(const r of review)list.append(node('li',(r.correct?'○':'×')+' ・ '+r.prompt+'\n'+r.explanation,'community-item'));
+      $('quiz-review-panel').hidden=false;
+      $('quiz-start').hidden=false;$('quiz-start').textContent='もう一度挑戦';
+      const ranked=session.mode==='mixed'&&session.difficulty==='normal'&&questions.length===10;
+      $('quiz-share').hidden=!ranked;
+      if(!ranked)$('quiz-feedback').textContent+=' ランキングへの公開はミックス・普通・10問で利用できます。';
+      setQuizSettings(false);return;
     }
     answered=false;
-    const [id,clue]=questions[index];
-    $('quiz-progress').textContent=(index+1)+' / '+questions.length+' 問 ・ 正解 '+score;
-    $('quiz-clue').textContent=clue;$('quiz-feedback').textContent='';
-    const options=shuffle([id,...shuffle(clues.map(c=>c[0]).filter(x=>x!==id)).slice(0,3)]);
-    for(const option of options){
-      const b=action(byId.get(option).name,()=>{
+    const q=questions[index];
+    const labels={origin:'元ネタ当て',genre:'ジャンル当て',boolean:'○×クイズ'};
+    $('quiz-progress').textContent=(index+1)+' / '+questions.length+' 問 ・ '+labels[q.type]+' ・ 正解 '+score+' ・ 連続 '+streak;
+    $('quiz-clue').textContent=q.prompt;$('quiz-feedback').textContent='';
+    $('quiz-art').innerHTML=q.art||'';$('quiz-art').hidden=!q.art;
+    for(const option of q.options){
+      const b=action(option,()=>{
         if(answered)return;answered=true;
-        if(option===id)score++;
+        const correct=option===q.answer;
+        if(correct){score++;streak++;bestStreak=Math.max(bestStreak,streak);}else streak=0;
+        review.push({...q,correct});
         for(const button of answers.children){
           button.disabled=true;
-          if(button.dataset.id===id)button.classList.add('correct');
-          else if(button.dataset.id===option)button.classList.add('incorrect');
+          if(button.textContent===q.answer)button.classList.add('correct');
+          else if(button.textContent===option)button.classList.add('incorrect');
         }
-        $('quiz-feedback').textContent=(option===id?'正解！ ':'不正解。正解は ')+byId.get(id).name;
+        $('quiz-feedback').textContent=(correct?'正解！ ':'不正解。正解は「'+q.answer+'」です。 ')+q.explanation;
+        $('quiz-next').textContent=index===questions.length-1?'結果を見る':'次の問題';
         $('quiz-next').hidden=false;
       });
-      b.dataset.id=option;answers.append(b);
+      answers.append(b);
     }
   }
+  function updateQuizModes(){
+    const picture=$('quiz-mode').value==='picture',count=$('quiz-count');
+    for(const option of count.options)if(Number(option.value)>10)option.disabled=picture;
+    if(picture&&Number(count.value)>10)count.value='10';
+  }
+  $('quiz-mode').addEventListener('change',updateQuizModes);updateQuizModes();
   $('quiz-start').addEventListener('click',startQuiz);
   $('quiz-next').addEventListener('click',()=>{if(answered){index++;showQuestion();}});
   $('quiz-share').addEventListener('click',()=>{if(finished)prepare({type:'score',score});});
+
   let records=[],loading=false,loaded=false;
   function prepare(record){
     $('publish-code').value=prefix+JSON.stringify(record);
