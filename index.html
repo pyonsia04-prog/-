@@ -92,16 +92,24 @@
   <div class="section-head"><div><div class="section-kicker">Monthly hall of fame</div><h2>月間殿堂入り投票</h2></div><p>人気ランキングとは別の投票です。毎月の上位3件が月間殿堂入りします。</p></div>
   <div class="monthly-panel">
     <div class="monthly-head"><h3 id="monthly-month">今月分</h3><div class="monthly-clock" id="monthly-countdown" role="timer">残り期間を計算中…</div></div>
-    <p class="ranking-help">日本時間の毎月1日 0:00 に切り替わります。1人につき月1票です。同票の場合は図鑑の掲載順で決まります。</p>
-    <p class="ranking-status" id="monthly-status" role="status">月間投票に接続中…</p>
+    <p class="ranking-help">日本時間の毎月1日 0:00 に切り替わります。GitHub アカウントごとに月1票です。投稿したユーザー名と投票先は公開されます。同票の場合は図鑑の掲載順で決まります。</p>
+    <p class="ranking-status" id="monthly-status" role="status">GitHub の投票記録を読み込み中…</p>
+    <button class="quiet-button" id="monthly-refresh" type="button">集計を更新</button>
     <h3>現在の上位3件</h3><div class="monthly-winners" id="monthly-top"></div>
     <div class="ranking-toolbar"><label for="monthly-search">投票先を探す</label><input id="monthly-search" class="ranking-search" type="search" placeholder="ミーム名で検索" autocomplete="off"></div>
     <div class="monthly-scroll"><div id="monthly-ballot-list"></div></div>
+    <div id="monthly-submit" hidden>
+      <h3>選択したミーム</h3><p id="monthly-choice"></p>
+      <label for="monthly-code">投稿する投票コード</label><input id="monthly-code" class="ranking-search" readonly>
+      <p id="monthly-copy-status" role="status"></p>
+      <a class="quiet-button" href="https://github.com/pyonsia04-prog/memehalloffame/issues/1" target="_blank" rel="noopener noreferrer">GitHub で投票を投稿 ↗</a>
+      <p class="ranking-help">GitHub のコメント欄にコードを貼り付けて投稿してください。投稿後、このページで「集計を更新」を押してください。</p>
+    </div>
   </div>
   <div class="monthly-panel">
     <div class="monthly-head"><h3>月間殿堂入りアーカイブ</h3><label>表示する月 <select class="monthly-archive-select" id="monthly-archive-month" disabled></select></label></div>
     <div class="monthly-winners" id="monthly-archive" aria-live="polite">終了した月はまだありません。</div>
-    <p class="ranking-help">終了した月の投票記録から上位3件を自動集計します。得票のない月は殿堂入りを表示しません。</p>
+    <p class="ranking-help">終了月の公開コメントから上位3件を集計します。編集されたコメントは集計対象外です。削除されたコメントも集計から外れます。</p>
   </div>
 </section>
     <section id="ranking" class="wrap ranking-section">
@@ -147,6 +155,7 @@
 </section>
     <section id="patch-notes" class="wrap" aria-labelledby="patch-title">
       <div class="section-head"><div><div class="section-kicker">Release notes</div><h2 id="patch-title">パッチノート</h2></div><p>図鑑と年表の更新履歴です。</p></div>
+      <article class="patch-entry"><div class="patch-version">Ver. 1.4</div><h3>月間投票を GitHub に対応</h3><p>公開コメントを使った投票と月別集計を追加しました。</p></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.3</div><h3>月間殿堂入り投票を追加</h3><ul><li>This Is Fine を公式殿堂入りに追加しました。</li><li>月間投票、残り期間、終了月の上位3件アーカイブを追加しました。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.2</div><h3>ミーム49件を追加</h3><ul><li>海外の画像・動画ミーム、日本の漫画・アニメ・映画の台詞、ネットスラングを追加しました。</li><li>作品名やジャンルで新しい収蔵品を絞り込めます。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.1</div><h3>「ぬるぽ→ガッ」を追加</h3><p>図鑑と年表に追加しました。</p></article>
@@ -518,144 +527,7 @@
     let database = null;
     let listenersStarted = false;
 
-    const hallList = document.querySelector('#monthly-ballot-list');
-    const hallStatus = document.querySelector('#monthly-status');
-    const hallSearch = document.querySelector('#monthly-search');
-    const hallMonth = document.querySelector('#monthly-month');
-    const hallCountdown = document.querySelector('#monthly-countdown');
-    const hallArchiveMonth = document.querySelector('#monthly-archive-month');
-    const hallArchive = document.querySelector('#monthly-archive');
-    const hallTotals = document.querySelector('#monthly-top');
-    const firstHallMonth = '2026-12';
-    let hallUser = null, hallDb = null, activeHallMonth = '', hallBallots = null;
-    let stopHall = null, stopArchive = null, hallBusy = false;
-    const hallEntryMap = new Map(rankingEntries.map(e => [e.id, e]));
-    const monthKey = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 7);
-    const monthLabel = key => `${key.slice(0, 4)}年${Number(key.slice(5))}月分`;
-    const nextMonthTime = key => {
-      const [year, month] = key.split('-').map(Number);
-      return Date.UTC(year, month, 1) - 9 * 3600000;
-    };
-    function previousMonths(current) {
-      const result = [];
-      let key = firstHallMonth;
-      while (key < current) {
-        result.unshift(key);
-        const [y, m] = key.split('-').map(Number);
-        key = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
-      }
-      return result;
-    }
-    function hallRanking(ballots) {
-      const counts = new Map();
-      for (const id of Object.values(ballots || {})) {
-        if (hallEntryMap.has(id)) counts.set(id, (counts.get(id) || 0) + 1);
-      }
-      return rankingEntries.map(e => ({ entry: e, count: counts.get(e.id) || 0 }))
-        .sort((a, b) => b.count - a.count || rankingEntries.indexOf(a.entry) - rankingEntries.indexOf(b.entry));
-    }
-    function hallPlacements(container, ballots, emptyText) {
-      container.replaceChildren();
-      const winners = hallRanking(ballots).filter(x => x.count > 0).slice(0, 3);
-      if (!winners.length) {
-        const p = document.createElement('p'); p.className = 'monthly-empty'; p.textContent = emptyText;
-        container.append(p); return;
-      }
-      winners.forEach(({ entry, count }, index) => {
-        const card = document.createElement('article'); card.className = 'monthly-winner';
-        const rank = document.createElement('span'); rank.className = 'monthly-place'; rank.textContent = `第${index + 1}位`;
-        const title = document.createElement('h3'); title.textContent = entry.name;
-        const votes = document.createElement('p'); votes.textContent = `${count} 票`;
-        card.append(rank, title, votes); container.append(card);
-      });
-    }
-    function drawHallBallot() {
-      const query = hallSearch.value.trim().toLocaleLowerCase();
-      const chosen = hallUser && hallBallots ? hallBallots[hallUser.uid] : null;
-      hallList.replaceChildren();
-      if (hallBallots === null) return;
-      const matched = hallRanking(hallBallots).filter(({entry}) => entry.name.toLocaleLowerCase().includes(query));
-      if (!matched.length) {
-        const p = document.createElement('p'); p.textContent = '該当するミームはありません。'; hallList.append(p); return;
-      }
-      for (const {entry, count} of matched) {
-        const row = document.createElement('div'); row.className = 'rank-row';
-        const info = document.createElement('div');
-        const title = document.createElement('span'); title.className = 'rank-name'; title.textContent = entry.name;
-        const votes = document.createElement('span'); votes.className = 'rank-count'; votes.textContent = `現在 ${count} 票`;
-        info.append(title, votes);
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'vote-button';
-        button.dataset.hallId = entry.id; button.textContent = chosen === entry.id ? '投票済み' : chosen ? '投票終了' : '殿堂入りに投票';
-        button.disabled = !hallUser || !!chosen || hallBusy;
-        row.append(info, button); hallList.append(row);
-      }
-      hallPlacements(hallTotals, hallBallots, 'まだ投票がありません。');
-    }
-    function loadHallArchive(key) {
-      if (stopArchive) { stopArchive(); stopArchive = null; }
-      hallArchive.replaceChildren();
-      if (!key || !hallDb || !hallUser) return;
-      hallArchive.textContent = '集計を読み込み中…';
-      stopArchive = onValue(ref(hallDb, `hallBallots/${key}`), snapshot => {
-        hallPlacements(hallArchive, snapshot.val(), 'この月は投票がありませんでした。');
-      }, () => { hallArchive.textContent = '過去の集計を読み込めませんでした。'; });
-    }
-    function refreshHallMonth() {
-      const key = monthKey();
-      const remaining = Math.max(0, nextMonthTime(key) - Date.now());
-      const seconds = Math.ceil(remaining / 1000);
-      const days = Math.floor(seconds / 86400), hours = Math.floor(seconds / 3600) % 24;
-      const minutes = Math.floor(seconds / 60) % 60;
-      hallCountdown.textContent = `残り ${days}日 ${hours}時間 ${minutes}分`;
-      if (key === activeHallMonth) return;
-      activeHallMonth = key; hallMonth.textContent = monthLabel(key);
-      hallBallots = null; hallList.replaceChildren(); hallTotals.textContent = '集計を読み込み中…';
-      const oldSelection = hallArchiveMonth.value;
-      const months = previousMonths(key);
-      hallArchiveMonth.replaceChildren();
-      for (const month of months) {
-        const option = document.createElement('option'); option.value = month; option.textContent = monthLabel(month);
-        hallArchiveMonth.append(option);
-      }
-      hallArchiveMonth.disabled = !months.length;
-      hallArchiveMonth.disabled = !months.length;
-      if (months.includes(oldSelection)) hallArchiveMonth.value = oldSelection;
-      if (!months.length) hallArchive.textContent = '終了した月はまだありません。';
-      if (stopHall) { stopHall(); stopHall = null; }
-      if (hallDb && hallUser) {
-        hallStatus.textContent = '月間投票を読み込み中…';
-        stopHall = onValue(ref(hallDb, `hallBallots/${key}`), snapshot => {
-          hallBallots = snapshot.val() || {};
-          hallStatus.textContent = hallBallots[hallUser.uid] ? '今月は投票済みです。' : '今月は1人1票です。';
-          drawHallBallot();
-        }, () => {
-          hallBallots = null; hallStatus.textContent = '月間投票に接続できませんでした。';
-          hallTotals.textContent = '集計を読み込めませんでした。';
-        });
-        loadHallArchive(hallArchiveMonth.value);
-      }
-    }
-    function startMonthlyHall(user, db) {
-      hallUser = user; hallDb = db;
-      activeHallMonth = ''; refreshHallMonth();
-    }
-    hallSearch.addEventListener('input', drawHallBallot);
-    hallArchiveMonth.addEventListener('change', () => loadHallArchive(hallArchiveMonth.value));
-    hallList.addEventListener('click', async event => {
-      const button = event.target.closest('[data-hall-id]');
-      if (!button || !hallUser || !hallDb || hallBallots === null || hallBusy) return;
-      if (monthKey() !== activeHallMonth) { refreshHallMonth(); return; }
-      if (hallBallots[hallUser.uid] || !hallEntryMap.has(button.dataset.hallId)) return;
-      hallBusy = true; drawHallBallot();
-      try {
-        await set(ref(hallDb, `hallBallots/${activeHallMonth}/${hallUser.uid}`), button.dataset.hallId);
-        hallStatus.textContent = '投票を保存しました。';
-      } catch {
-        hallStatus.textContent = '投票を保存できませんでした。';
-      } finally { hallBusy = false; drawHallBallot(); }
-    });
-    refreshHallMonth();
-    setInterval(refreshHallMonth, 15000);
+
 
     function drawRanking() {
       const sorted = [...rankingEntries].sort((a, b) => counts[b.id] - counts[a.id] || rankingEntries.indexOf(a) - rankingEntries.indexOf(b));
@@ -707,7 +579,7 @@
         if (!user || listenersStarted) return;
         listenersStarted = true;
         currentUser = user;
-        startMonthlyHall(user, database);
+
         rankingStatus.textContent = '投票できます。気に入ったミームのボタンを押してください。';
         for (const item of rankingEntries) {
           onValue(ref(database, `votes/${item.id}`), snapshot => {
@@ -719,12 +591,141 @@
         }
         drawRanking();
       }, showConnectionError);
-      signInAnonymously(auth).catch(error => { hallStatus.textContent = '投票サービスに接続できませんでした。'; showConnectionError(error); });
+      signInAnonymously(auth).catch(showConnectionError);
     } catch (error) {
       showConnectionError(error);
     }
   </script>
 <nav class="mobile-dock" aria-label="ページ内ナビゲーション"><a href="#collection"><span>▦</span>図鑑</a><a href="#ranking"><span>↗</span>投票</a><a href="#timeline"><span>◷</span>年表</a><a href="#request"><span>＋</span>リクエスト</a></nav><script id="expanded-timeline-script">(()=>{const list=document.querySelector('#timeline-list');if(!list)return;const items=[...list.querySelectorAll('.era')],search=document.querySelector('#timeline-search'),count=document.querySelector('#timeline-count');let decade='all',origin='all';function render(){const q=search.value.trim().toLocaleLowerCase();let visible=0;for(const item of items){const ok=(decade==='all'||item.dataset.decade===decade)&&(origin==='all'||item.dataset.origin===origin)&&(!q||item.dataset.search.toLocaleLowerCase().includes(q));item.hidden=!ok;if(ok)visible++}count.textContent=visible+' / '+items.length+' 件を表示'}document.querySelectorAll('[data-decade-filter]').forEach(b=>b.addEventListener('click',()=>{decade=b.dataset.decadeFilter;document.querySelectorAll('[data-decade-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));document.querySelectorAll('[data-origin-filter]').forEach(b=>b.addEventListener('click',()=>{origin=b.dataset.originFilter;document.querySelectorAll('[data-origin-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));search.addEventListener('input',render);render()})();</script>
+<script id="github-monthly-script">
+(() => {
+  const entries = window.memeEntries;
+  const byId = new Map(entries.map(e => [e.id, e]));
+  const issue = 'https://github.com/pyonsia04-prog/memehalloffame/issues/1';
+  const api = 'https://api.github.com/repos/pyonsia04-prog/memehalloffame/issues/1/comments';
+  const firstMonth = '2026-12';
+  const el = id => document.getElementById(id);
+  const list = el('monthly-ballot-list'), status = el('monthly-status');
+  const search = el('monthly-search'), archiveSelect = el('monthly-archive-month');
+  const code = el('monthly-code'), submit = el('monthly-submit');
+  let ballots = null, current = '', selected = '', loading = false, lastFetch = 0;
+  const monthOf = date => new Date(new Date(date).getTime() + 9 * 3600000).toISOString().slice(0, 7);
+  const label = key => `${key.slice(0, 4)}年${Number(key.slice(5))}月分`;
+  const nextMonth = key => { const [y, m] = key.split('-').map(Number); return Date.UTC(y, m, 1) - 9 * 3600000; };
+  function monthsBefore(key) {
+    const months = [];
+    for (let m = firstMonth; m < key;) {
+      months.unshift(m);
+      const [y, n] = m.split('-').map(Number);
+      m = new Date(Date.UTC(y, n, 1)).toISOString().slice(0, 7);
+    }
+    return months;
+  }
+  function parseComments(comments) {
+    const results = new Map(), seen = new Set();
+    comments.sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
+    for (const comment of comments) {
+      if (!comment.user?.id || !comment.created_at || comment.updated_at !== comment.created_at) continue;
+      const match = /^投票\s*[:：]\s*((?:EX|HOF)-\d+)\s*$/i.exec((comment.body || '').trim());
+      const id = match?.[1].toUpperCase();
+      if (!byId.has(id)) continue;
+      const month = monthOf(comment.created_at), voter = month + ':' + comment.user.id;
+      if (month < firstMonth || seen.has(voter)) continue;
+      seen.add(voter);
+      if (!results.has(month)) results.set(month, new Map());
+      const counts = results.get(month); counts.set(id, (counts.get(id) || 0) + 1);
+    }
+    return results;
+  }
+  function ranked(month) {
+    const counts = ballots?.get(month) || new Map();
+    return entries.map((entry, index) => ({entry, index, count: counts.get(entry.id) || 0}))
+      .sort((a, b) => b.count - a.count || a.index - b.index);
+  }
+  function placements(target, month, empty) {
+    target.replaceChildren();
+    const winners = ranked(month).filter(x => x.count > 0).slice(0, 3);
+    if (!winners.length) { const p = document.createElement('p'); p.className = 'monthly-empty'; p.textContent = empty; target.append(p); return; }
+    winners.forEach(({entry, count}, i) => {
+      const card = document.createElement('article'); card.className = 'monthly-winner';
+      const rank = document.createElement('span'); rank.className = 'monthly-place'; rank.textContent = `第${i + 1}位`;
+      const title = document.createElement('h3'); title.textContent = entry.name;
+      const votes = document.createElement('p'); votes.textContent = `${count} 票`;
+      card.append(rank, title, votes); target.append(card);
+    });
+  }
+  function drawList() {
+    list.replaceChildren();
+    const query = search.value.trim().toLocaleLowerCase();
+    for (const {entry, count} of ranked(current).filter(x => x.entry.name.toLocaleLowerCase().includes(query))) {
+      const row = document.createElement('div'); row.className = 'rank-row';
+      const info = document.createElement('div');
+      const title = document.createElement('span'); title.className = 'rank-name'; title.textContent = entry.name;
+      const votes = document.createElement('span'); votes.className = 'rank-count'; votes.textContent = ballots === null ? '集計未取得' : `現在 ${count} 票`;
+      info.append(title, votes);
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'vote-button';
+      button.dataset.hallId = entry.id; button.textContent = selected === entry.id ? '選択中' : '投票先を選ぶ';
+      row.append(info, button); list.append(row);
+    }
+    if (!list.childElementCount) list.textContent = '該当するミームはありません。';
+  }
+  function drawResults() {
+    if (ballots === null) return;
+    placements(el('monthly-top'), current, 'まだ投票がありません。');
+    if (archiveSelect.value) placements(el('monthly-archive'), archiveSelect.value, 'この月は有効な投票がありません。');
+    drawList();
+  }
+  function tick() {
+    const key = monthOf(Date.now()), seconds = Math.max(0, Math.ceil((nextMonth(key) - Date.now()) / 1000));
+    el('monthly-countdown').textContent = `残り ${Math.floor(seconds / 86400)}日 ${Math.floor(seconds / 3600) % 24}時間 ${Math.floor(seconds / 60) % 60}分`;
+    if (current === key) return;
+    current = key; el('monthly-month').textContent = label(key);
+    selected = ''; code.value = ''; submit.hidden = true;
+    const old = archiveSelect.value, months = monthsBefore(key);
+    archiveSelect.replaceChildren();
+    for (const m of months) { const option = document.createElement('option'); option.value = m; option.textContent = label(m); archiveSelect.append(option); }
+    archiveSelect.disabled = !months.length;
+    if (months.includes(old)) archiveSelect.value = old;
+    if (!months.length) el('monthly-archive').textContent = '終了した月はまだありません。';
+    drawResults();
+  }
+  async function refresh() {
+    if (loading) return;
+    if (Date.now() - lastFetch < 60000) { status.textContent = '集計の更新は1分以上あけてください。'; return; }
+    loading = true; lastFetch = Date.now(); status.textContent = 'GitHub の投票記録を読み込み中…';
+    try {
+      const comments = []; let url = api + '?per_page=100';
+      while (url) {
+        const response = await fetch(url);
+        if (!response.ok) throw Error('読み込み失敗');
+        comments.push(...await response.json());
+        const link = response.headers.get('Link') || '';
+        url = /<([^>]+)>; rel="next"/.exec(link)?.[1] || '';
+      }
+      ballots = parseComments(comments);
+      status.textContent = '集計を更新しました。GitHub での投稿後は再読み込みしてください。';
+      drawResults();
+    } catch {
+      status.textContent = 'GitHub の投票記録を読み込めませんでした。しばらくして更新してください。';
+      if (ballots === null) { el('monthly-top').textContent = '集計を読み込めませんでした。'; drawList(); }
+    } finally { loading = false; }
+  }
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('[data-hall-id]');
+    if (!button || !byId.has(button.dataset.hallId)) return;
+    selected = button.dataset.hallId; code.value = '投票: ' + selected; submit.hidden = false;
+    el('monthly-choice').textContent = byId.get(selected).name;
+    drawList();
+    try { await navigator.clipboard.writeText(code.value); el('monthly-copy-status').textContent = 'コードをコピーしました。GitHub で貼り付けて投稿してください。'; }
+    catch { el('monthly-copy-status').textContent = 'コードを選択してコピーし、GitHub で投稿してください。'; code.focus(); code.select(); }
+  });
+  search.addEventListener('input', drawList);
+  archiveSelect.addEventListener('change', drawResults);
+  el('monthly-refresh').addEventListener('click', refresh);
+  tick(); refresh(); setInterval(tick, 15000); setInterval(refresh, 900000);
+})();
+
+</script>
 </body>
 </html>
 
