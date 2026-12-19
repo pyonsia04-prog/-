@@ -30,6 +30,18 @@
 .hall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hall-grid .feature{padding:24px;min-height:178px;grid-template-columns:1fr auto;gap:14px}.hall-badge{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid #ecd58b;background:#fff4ce;color:#775500;font-size:10px;font-weight:900}@media(max-width:900px){.hall-grid{grid-template-columns:1fr}}@media(max-width:620px){.hall-grid .feature{padding:18px;min-height:140px}.hall-grid .feature h2{font-size:22px}}</style>
 <style id="expanded-timeline-styles">.timeline-controls{display:grid;gap:10px;padding:17px 18px;margin:20px 0 6px;background:#fff;border:1px solid var(--line);border-radius:16px}.timeline-filter-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.timeline-filter-row strong,.timeline-search-label{font-size:11px;color:var(--muted);font-weight:800}.timeline-filter-list{display:flex;gap:6px;flex-wrap:wrap}.timeline-filter{min-height:31px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:#f7f8fc;color:#50566e;font-size:11px;cursor:pointer}.timeline-filter[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.timeline-search-label{display:flex;align-items:center;gap:12px}.timeline-search-label input{min-width:220px;flex:1;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink)}.timeline-count{margin:0;font-size:11px;color:var(--muted)}.timeline .era[hidden]{display:none}.timeline .era{grid-template-columns:92px minmax(0,1fr);column-gap:18px;padding:16px 0}.era-year{grid-row:1;white-space:nowrap;font-size:20px}.era-content{grid-column:2;min-width:0}.era-meta{display:flex;gap:6px;margin:0 0 5px}.era-kind,.era-origin{display:inline-flex;align-items:center;padding:3px 7px;border-radius:99px;background:#efefff;color:#5546e8;font-size:9px;font-weight:700}.era-origin{background:#eef4ff;color:#3e629e}.era-origin.world{background:#f2efff;color:#6846a8}.era-content h3{font-size:16px;margin:0 0 5px}.era-content p{font-size:12px;color:var(--muted);margin:3px 0;line-height:1.7}.era-content .timeline-source{display:inline-block;margin-top:6px}.timeline:before{left:68px}.era:before{left:63px}.timeline-note{margin-top:12px}@media(max-width:620px){.timeline-controls{padding:14px}.timeline-search-label{display:grid;gap:6px}.timeline-search-label input{min-width:0;width:100%;box-sizing:border-box}.timeline .era{grid-template-columns:48px minmax(0,1fr);column-gap:14px}.timeline:before{left:23px}.timeline .era:before{left:18px}.era-year{font-size:15px;white-space:normal}.era-content{grid-column:2}.era-content h3{font-size:15px}}@media(prefers-reduced-motion:reduce){.timeline-filter{transition:none}}</style>
 <style id="patch-notes-style">.patch-entry{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin:12px 0}.patch-version{color:var(--blue);font-weight:700;font-size:12px;letter-spacing:.08em}.patch-entry h3{margin:6px 0}.patch-entry ul{padding-left:22px;margin:8px 0}.patch-entry a{text-decoration:underline}</style>
+<style id="monthly-hall-style">
+.monthly-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0}
+.monthly-head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.monthly-clock{background:var(--blue-soft);color:var(--ink);padding:12px 16px;border-radius:12px;font-weight:700}
+.monthly-winners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.monthly-winner{border:1px solid var(--line);border-radius:14px;padding:15px;background:#f6f7fb;overflow-wrap:anywhere}
+.monthly-place{font-size:12px;color:var(--blue);font-weight:700}.monthly-winner h3{margin:5px 0}.monthly-winner p,.monthly-empty{color:var(--muted);margin:0}
+.monthly-scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.monthly-scroll .rank-row{grid-template-columns:1fr auto}
+.monthly-archive-select{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:white;color:var(--ink)}
+@media(max-width:620px){.monthly-winners{grid-template-columns:1fr}.monthly-panel{padding:14px}.monthly-scroll .vote-button{font-size:11px;padding:0 8px}}
+</style>
 </head>
 <body>
   <div class="topline"></div>
@@ -40,7 +52,7 @@
         <span>ミーム殿堂図鑑<span class="brand-sub">Internet culture archive</span></span>
       </a>
       <nav class="nav-links" aria-label="メインナビゲーション">
-        <a href="#rooms">展示室</a><a href="#collection">ミーム図鑑</a><a href="#ranking">ランキング</a><a href="#timeline">年表</a><a href="#request">リクエスト</a><a href="#patch-notes">更新履歴</a>
+        <a href="#rooms">展示室</a><a href="#collection">ミーム図鑑</a><a href="#ranking">ランキング</a><a href="#monthly-hall">月間殿堂</a><a href="#timeline">年表</a><a href="#request">リクエスト</a><a href="#patch-notes">更新履歴</a>
       </nav>
       <a class="nav-cta" href="#about">この図鑑について ↗</a>
     </div>
@@ -76,6 +88,22 @@
     <section id="featured" class="wrap" style="padding-top:0">
       <div class="hall-grid" id="hall-grid" aria-label="公式殿堂入り"></div>
     </section>
+    <section id="monthly-hall" class="wrap" style="padding-top:0">
+  <div class="section-head"><div><div class="section-kicker">Monthly hall of fame</div><h2>月間殿堂入り投票</h2></div><p>人気ランキングとは別の投票です。毎月の上位3件が月間殿堂入りします。</p></div>
+  <div class="monthly-panel">
+    <div class="monthly-head"><h3 id="monthly-month">今月分</h3><div class="monthly-clock" id="monthly-countdown" role="timer">残り期間を計算中…</div></div>
+    <p class="ranking-help">日本時間の毎月1日 0:00 に切り替わります。1人につき月1票です。同票の場合は図鑑の掲載順で決まります。</p>
+    <p class="ranking-status" id="monthly-status" role="status">月間投票に接続中…</p>
+    <h3>現在の上位3件</h3><div class="monthly-winners" id="monthly-top"></div>
+    <div class="ranking-toolbar"><label for="monthly-search">投票先を探す</label><input id="monthly-search" class="ranking-search" type="search" placeholder="ミーム名で検索" autocomplete="off"></div>
+    <div class="monthly-scroll"><div id="monthly-ballot-list"></div></div>
+  </div>
+  <div class="monthly-panel">
+    <div class="monthly-head"><h3>月間殿堂入りアーカイブ</h3><label>表示する月 <select class="monthly-archive-select" id="monthly-archive-month" disabled></select></label></div>
+    <div class="monthly-winners" id="monthly-archive" aria-live="polite">終了した月はまだありません。</div>
+    <p class="ranking-help">終了した月の投票記録から上位3件を自動集計します。得票のない月は殿堂入りを表示しません。</p>
+  </div>
+</section>
     <section id="ranking" class="wrap ranking-section">
       <div class="section-head"><div><div class="section-kicker">Community ranking</div><h2>人気ランキング</h2></div><p>気に入ったミームに投票しよう。各ミームに1回投票できます。</p></div>
       <p class="ranking-status" id="ranking-status" role="status" aria-live="polite">Firebaseに接続中…</p>
@@ -119,6 +147,7 @@
 </section>
     <section id="patch-notes" class="wrap" aria-labelledby="patch-title">
       <div class="section-head"><div><div class="section-kicker">Release notes</div><h2 id="patch-title">パッチノート</h2></div><p>図鑑と年表の更新履歴です。</p></div>
+      <article class="patch-entry"><div class="patch-version">Ver. 1.3</div><h3>月間殿堂入り投票を追加</h3><ul><li>This Is Fine を公式殿堂入りに追加しました。</li><li>月間投票、残り期間、終了月の上位3件アーカイブを追加しました。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.2</div><h3>ミーム49件を追加</h3><ul><li>海外の画像・動画ミーム、日本の漫画・アニメ・映画の台詞、ネットスラングを追加しました。</li><li>作品名やジャンルで新しい収蔵品を絞り込めます。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.1</div><h3>「ぬるぽ→ガッ」を追加</h3><p>図鑑と年表に追加しました。</p></article>
       <article class="patch-entry"><div class="patch-version">公開設定</div><h3>公開URLを変更</h3><p>公開URLを <a href="https://pyonsia04-prog.github.io/memehalloffame/">memehalloffame</a> に変更しました。</p></article>
@@ -131,7 +160,7 @@
     const entries = [
       {id:'HOF-001',name:'Doge',origin:'world',genres:['画像・リアクション'],label:'海外発',honor:'公式殿堂入り',description:'ミーム殿堂の殿堂入り第1号。表情豊かな犬の写真と独特な言葉づかいで親しまれるミーム。',keywords:'doge dog 犬 世界 殿堂入り'},
       {id:'EX-02',name:'草',origin:'jp',genres:['セリフ・ネットスラング'],label:'日本発',description:'笑いを表す「ｗｗｗ」から広がったネットスラング。',keywords:'草 w 笑い 日本'},
-      {id:'EX-03',name:'This Is Fine',origin:'world',genres:['画像・リアクション'],label:'海外発',description:'困った状況でも平静を装う気持ちを表すミーム。',keywords:'this is fine dog 海外'},
+      {id:'EX-03',name:'This Is Fine',origin:'world',genres:['画像・リアクション'],label:'海外発',honor:'公式殿堂入り',source:'https://knowyourmeme.com/memes/this-is-fine',description:'KC Greenの漫画『Gunshow』の一場面。火に囲まれた犬が平静を装う姿で、困った状況を受け流す気持ちを表す。',keywords:'this is fine dog 海外'},
       {id:'EX-04',name:'Nyan Cat',origin:'world',genres:['キャラクター・動画'],label:'海外発',description:'ポップな猫のキャラクターで知られるインターネットミーム。',keywords:'nyan cat 猫 海外'},
       {id:'EX-05',name:'猫ミーム',origin:'world',genres:['画像・リアクション'],label:'海外発',description:'猫の画像や動画を切り貼りして、驚きや喜びなどのリアクションを表すミーム。',keywords:'猫ミーム cat meme 猫 動画'},
       {id:'EX-06',name:'野獣先輩',origin:'jp',genres:['人物・ネット文化'],label:'日本発',honor:'公式殿堂入り',description:'成人向け作品を出典とする日本のネットミーム。ここでは元映像ではなく、ネット上の派生表現として記録。',keywords:'野獣先輩 日本 ネットミーム'},
@@ -489,6 +518,145 @@
     let database = null;
     let listenersStarted = false;
 
+    const hallList = document.querySelector('#monthly-ballot-list');
+    const hallStatus = document.querySelector('#monthly-status');
+    const hallSearch = document.querySelector('#monthly-search');
+    const hallMonth = document.querySelector('#monthly-month');
+    const hallCountdown = document.querySelector('#monthly-countdown');
+    const hallArchiveMonth = document.querySelector('#monthly-archive-month');
+    const hallArchive = document.querySelector('#monthly-archive');
+    const hallTotals = document.querySelector('#monthly-top');
+    const firstHallMonth = '2026-12';
+    let hallUser = null, hallDb = null, activeHallMonth = '', hallBallots = null;
+    let stopHall = null, stopArchive = null, hallBusy = false;
+    const hallEntryMap = new Map(rankingEntries.map(e => [e.id, e]));
+    const monthKey = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 7);
+    const monthLabel = key => `${key.slice(0, 4)}年${Number(key.slice(5))}月分`;
+    const nextMonthTime = key => {
+      const [year, month] = key.split('-').map(Number);
+      return Date.UTC(year, month, 1) - 9 * 3600000;
+    };
+    function previousMonths(current) {
+      const result = [];
+      let key = firstHallMonth;
+      while (key < current) {
+        result.unshift(key);
+        const [y, m] = key.split('-').map(Number);
+        key = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
+      }
+      return result;
+    }
+    function hallRanking(ballots) {
+      const counts = new Map();
+      for (const id of Object.values(ballots || {})) {
+        if (hallEntryMap.has(id)) counts.set(id, (counts.get(id) || 0) + 1);
+      }
+      return rankingEntries.map(e => ({ entry: e, count: counts.get(e.id) || 0 }))
+        .sort((a, b) => b.count - a.count || rankingEntries.indexOf(a.entry) - rankingEntries.indexOf(b.entry));
+    }
+    function hallPlacements(container, ballots, emptyText) {
+      container.replaceChildren();
+      const winners = hallRanking(ballots).filter(x => x.count > 0).slice(0, 3);
+      if (!winners.length) {
+        const p = document.createElement('p'); p.className = 'monthly-empty'; p.textContent = emptyText;
+        container.append(p); return;
+      }
+      winners.forEach(({ entry, count }, index) => {
+        const card = document.createElement('article'); card.className = 'monthly-winner';
+        const rank = document.createElement('span'); rank.className = 'monthly-place'; rank.textContent = `第${index + 1}位`;
+        const title = document.createElement('h3'); title.textContent = entry.name;
+        const votes = document.createElement('p'); votes.textContent = `${count} 票`;
+        card.append(rank, title, votes); container.append(card);
+      });
+    }
+    function drawHallBallot() {
+      const query = hallSearch.value.trim().toLocaleLowerCase();
+      const chosen = hallUser && hallBallots ? hallBallots[hallUser.uid] : null;
+      hallList.replaceChildren();
+      if (hallBallots === null) return;
+      const matched = hallRanking(hallBallots).filter(({entry}) => entry.name.toLocaleLowerCase().includes(query));
+      if (!matched.length) {
+        const p = document.createElement('p'); p.textContent = '該当するミームはありません。'; hallList.append(p); return;
+      }
+      for (const {entry, count} of matched) {
+        const row = document.createElement('div'); row.className = 'rank-row';
+        const info = document.createElement('div');
+        const title = document.createElement('span'); title.className = 'rank-name'; title.textContent = entry.name;
+        const votes = document.createElement('span'); votes.className = 'rank-count'; votes.textContent = `現在 ${count} 票`;
+        info.append(title, votes);
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'vote-button';
+        button.dataset.hallId = entry.id; button.textContent = chosen === entry.id ? '投票済み' : chosen ? '投票終了' : '殿堂入りに投票';
+        button.disabled = !hallUser || !!chosen || hallBusy;
+        row.append(info, button); hallList.append(row);
+      }
+      hallPlacements(hallTotals, hallBallots, 'まだ投票がありません。');
+    }
+    function loadHallArchive(key) {
+      if (stopArchive) { stopArchive(); stopArchive = null; }
+      hallArchive.replaceChildren();
+      if (!key || !hallDb || !hallUser) return;
+      hallArchive.textContent = '集計を読み込み中…';
+      stopArchive = onValue(ref(hallDb, `hallBallots/${key}`), snapshot => {
+        hallPlacements(hallArchive, snapshot.val(), 'この月は投票がありませんでした。');
+      }, () => { hallArchive.textContent = '過去の集計を読み込めませんでした。'; });
+    }
+    function refreshHallMonth() {
+      const key = monthKey();
+      const remaining = Math.max(0, nextMonthTime(key) - Date.now());
+      const seconds = Math.ceil(remaining / 1000);
+      const days = Math.floor(seconds / 86400), hours = Math.floor(seconds / 3600) % 24;
+      const minutes = Math.floor(seconds / 60) % 60;
+      hallCountdown.textContent = `残り ${days}日 ${hours}時間 ${minutes}分`;
+      if (key === activeHallMonth) return;
+      activeHallMonth = key; hallMonth.textContent = monthLabel(key);
+      hallBallots = null; hallList.replaceChildren(); hallTotals.textContent = '集計を読み込み中…';
+      const oldSelection = hallArchiveMonth.value;
+      const months = previousMonths(key);
+      hallArchiveMonth.replaceChildren();
+      for (const month of months) {
+        const option = document.createElement('option'); option.value = month; option.textContent = monthLabel(month);
+        hallArchiveMonth.append(option);
+      }
+      hallArchiveMonth.disabled = !months.length;
+      hallArchiveMonth.disabled = !months.length;
+      if (months.includes(oldSelection)) hallArchiveMonth.value = oldSelection;
+      if (!months.length) hallArchive.textContent = '終了した月はまだありません。';
+      if (stopHall) { stopHall(); stopHall = null; }
+      if (hallDb && hallUser) {
+        hallStatus.textContent = '月間投票を読み込み中…';
+        stopHall = onValue(ref(hallDb, `hallBallots/${key}`), snapshot => {
+          hallBallots = snapshot.val() || {};
+          hallStatus.textContent = hallBallots[hallUser.uid] ? '今月は投票済みです。' : '今月は1人1票です。';
+          drawHallBallot();
+        }, () => {
+          hallBallots = null; hallStatus.textContent = '月間投票に接続できませんでした。';
+          hallTotals.textContent = '集計を読み込めませんでした。';
+        });
+        loadHallArchive(hallArchiveMonth.value);
+      }
+    }
+    function startMonthlyHall(user, db) {
+      hallUser = user; hallDb = db;
+      activeHallMonth = ''; refreshHallMonth();
+    }
+    hallSearch.addEventListener('input', drawHallBallot);
+    hallArchiveMonth.addEventListener('change', () => loadHallArchive(hallArchiveMonth.value));
+    hallList.addEventListener('click', async event => {
+      const button = event.target.closest('[data-hall-id]');
+      if (!button || !hallUser || !hallDb || hallBallots === null || hallBusy) return;
+      if (monthKey() !== activeHallMonth) { refreshHallMonth(); return; }
+      if (hallBallots[hallUser.uid] || !hallEntryMap.has(button.dataset.hallId)) return;
+      hallBusy = true; drawHallBallot();
+      try {
+        await set(ref(hallDb, `hallBallots/${activeHallMonth}/${hallUser.uid}`), button.dataset.hallId);
+        hallStatus.textContent = '投票を保存しました。';
+      } catch {
+        hallStatus.textContent = '投票を保存できませんでした。';
+      } finally { hallBusy = false; drawHallBallot(); }
+    });
+    refreshHallMonth();
+    setInterval(refreshHallMonth, 15000);
+
     function drawRanking() {
       const sorted = [...rankingEntries].sort((a, b) => counts[b.id] - counts[a.id] || rankingEntries.indexOf(a) - rankingEntries.indexOf(b));
       const query = rankingSearch.value.trim().toLocaleLowerCase();
@@ -539,6 +707,7 @@
         if (!user || listenersStarted) return;
         listenersStarted = true;
         currentUser = user;
+        startMonthlyHall(user, database);
         rankingStatus.textContent = '投票できます。気に入ったミームのボタンを押してください。';
         for (const item of rankingEntries) {
           onValue(ref(database, `votes/${item.id}`), snapshot => {
@@ -550,7 +719,7 @@
         }
         drawRanking();
       }, showConnectionError);
-      signInAnonymously(auth).catch(showConnectionError);
+      signInAnonymously(auth).catch(error => { hallStatus.textContent = '投票サービスに接続できませんでした。'; showConnectionError(error); });
     } catch (error) {
       showConnectionError(error);
     }
