@@ -20,6 +20,10 @@
 
 HTMLにはFirebase Webアプリの公開用設定が含まれます。これはサーバー秘密鍵ではありません。Firebaseセキュリティルールを必ず設定し、Admin SDK鍵などの秘密情報は公開リポジトリへ入れないでください。
 
+## 公開URLの変更後
+
+GitHub Pages公開URL: https://pyonsia04-prog.github.io/memehalloffame/
+
 ## 更新方法
 
 図鑑を編集してGitHubの`main`へpushするたびに自動で公開内容が更新されます。手動でサイトをアップロードし直す必要はありません。ローカルではこのフォルダーをGitリポジトリとして管理し、変更をcommitしてGitHubへpushします。
