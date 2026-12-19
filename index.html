@@ -42,7 +42,7 @@
 .monthly-archive-select{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:white;color:var(--ink)}
 @media(max-width:620px){.monthly-winners{grid-template-columns:1fr}.monthly-panel{padding:14px}.monthly-scroll .vote-button{font-size:11px;padding:0 8px}}
 </style>
-</head>
+<style id="catalog-style">.catalog-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0;color:var(--muted)}.catalog-controls span{margin-right:auto}.catalog-controls select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:white}.catalog-pages{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}.catalog-pages button,.catalog-pages span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;font:inherit;color:var(--muted)}.catalog-pages button{border:0;border-radius:50%;background:transparent;cursor:pointer}.catalog-pages button:hover:not(:disabled){background:var(--blue-soft)}.catalog-pages button[aria-current="page"]{background:var(--ink);color:white}.catalog-pages button:disabled{opacity:.35;cursor:default}.footer-socials{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:16px}.footer-socials .x-link{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#111;color:white}</style></head>
 <body>
   <div class="topline"></div>
   <header>
@@ -143,7 +143,7 @@
             <div class="filter-row"><span class="filter-heading">ジャンル</span><div class="filters" role="group" aria-label="ジャンルで絞り込み"><button class="filter genre-filter" type="button" aria-pressed="true" data-genre="all">すべて</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="画像・リアクション">画像・リアクション</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="セリフ・ネットスラング">セリフ・ネットスラング</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="キャラクター・動画">キャラクター・動画</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="人物・ネット文化">人物・ネット文化</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="スポーツ">スポーツ</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="ゲーム">ゲーム</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="アニメ">アニメ</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="漫画">漫画</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="特撮">特撮</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="CM・広告">CM・広告</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="映画">映画</button><button class="filter genre-filter" type="button" aria-pressed="false" data-genre="ドラマ">ドラマ</button></div></div>
             <div class="filter-row detail-filter-row" id="detail-filter-row" hidden><span class="filter-heading" id="detail-heading">作品</span><div class="filters" id="detail-filters" role="group" aria-label="細分類で絞り込み"></div></div>
           </div>
-        </div><div class="cards" id="cards" aria-live="polite"></div>
+        </div><div class="catalog-controls" id="catalog-controls"><span id="catalog-range" aria-live="polite"></span><label for="catalog-size">表示件数</label><select id="catalog-size"><option value="10">10件ずつ</option><option value="50">50件ずつ</option><option value="100">100件ずつ</option></select></div><div class="cards" id="cards" aria-live="polite"></div><nav id="catalog-pages" class="catalog-pages" aria-label="図鑑のページ切り替え"></nav>
         <div class="note">※画像・動画を掲載する場合は、権利者の許諾や利用条件を確認し、出典を明記してください。現在のカードは編集用サンプルです。</div>
       </div>
     </section>
@@ -164,7 +164,7 @@
     </section>
     <section id="about" class="wrap" style="padding-top:0"><div class="section-head"><div><div class="section-kicker">About this archive</div><h2>ネットの記憶を、<br>ちゃんと残す。</h2></div><p>ミーム殿堂図鑑は、オンライン文化を楽しく、丁寧に記録する個人アーカイブです。掲載基準や解説は、運営しながら育てていきます。</p></div></section>
   </main>
-  <footer><div class="wrap"><div class="footer-row"><div><div class="footer-title">MEME HALL OF FAME</div><div class="footer-copy">ネットの伝説を、ここに刻む。</div></div><div class="footer-links"><a href="#rooms">展示室</a><a href="#collection">ミーム図鑑</a><a href="#ranking">ランキング</a><a href="#timeline">年表</a><a href="#request">リクエスト</a><a href="#patch-notes">更新履歴</a><a href="#top">ページ上部 ↑</a></div></div><div class="copyright"><span>© 2026 ミーム殿堂図鑑</span><span>Independent internet culture archive</span></div><div style="text-align:center;padding-top:16px"><a href="https://youtube.com/channel/UCT53muNwj8kIbynxaVv4p2A?si=0Fz3kIn6jpT1pkiq" target="_blank" rel="noopener noreferrer" aria-label="YouTubeチャンネル" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#ff0000;transition:opacity .2s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></div></div></footer>
+  <footer><div class="wrap"><div class="footer-row"><div><div class="footer-title">MEME HALL OF FAME</div><div class="footer-copy">ネットの伝説を、ここに刻む。</div></div><div class="footer-links"><a href="#rooms">展示室</a><a href="#collection">ミーム図鑑</a><a href="#ranking">ランキング</a><a href="#timeline">年表</a><a href="#request">リクエスト</a><a href="#patch-notes">更新履歴</a><a href="#top">ページ上部 ↑</a></div></div><div class="copyright"><span>© 2026 ミーム殿堂図鑑</span><span>Independent internet culture archive</span></div><div class="footer-socials"><a href="https://youtube.com/channel/UCT53muNwj8kIbynxaVv4p2A?si=0Fz3kIn6jpT1pkiq" target="_blank" rel="noopener noreferrer" aria-label="YouTubeチャンネル" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#ff0000;transition:opacity .2s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a class="x-link" href="https://x.com/MemeHallOfFame0" target="_blank" rel="noopener noreferrer" aria-label="X のミーム殿堂図鑑アカウント"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.23 10.2 23.4 0h-2.17l-7.96 9.05L6.92 0H0l9.61 13.65L0 24h2.17l8.4-9.48L17.24 24H24l-9.77-13.8Zm-2.97 3.36-1.02-1.43L2.94 1.63h3.33l5.89 8.24 1.01 1.42 7.66 10.74H17.5l-6.24-8.47Z"/></svg></a></div></div></footer>
   <script>
     // Add curated entries here. No server, account system, or paid service is required.
     const entries = [
@@ -497,8 +497,59 @@
     const hallGrid=document.querySelector('#hall-grid'); const cards=document.querySelector('#cards'); const search=document.querySelector('#search'); const visibleCount=document.querySelector('#visible-count'); const surpriseButton=document.querySelector('#surprise-button'); const clearFiltersButton=document.querySelector('#clear-filters'); let lastShown=[]; const detailRow=document.querySelector('#detail-filter-row'); const detailHeading=document.querySelector('#detail-heading'); const detailFilters=document.querySelector('#detail-filters'); let activeOrigin='all',activeGenre='all',activeDetail='all';
     function renderHallOfFame(){hallGrid.innerHTML=entries.filter(e=>e.honor==='公式殿堂入り').map((e,i)=>`<article class="feature"><div><div class="feature-label">OFFICIAL HALL OF FAME / ${String(i+1).padStart(3,'0')}</div><h2>${e.name}</h2><p>${e.description}</p></div><div class="feature-mark" aria-hidden="true">${e.name.slice(0,1)}</div></article>`).join('');}
     function renderDetails(){const items=activeGenre==='all'?[]:entries.filter(e=>e.genres.includes(activeGenre)&&e.details&&e.details[activeGenre]);if(!items.length){detailRow.hidden=true;detailFilters.replaceChildren();return;}const options=[...new Set(items.map(e=>e.details[activeGenre]))].sort((a,b)=>a.localeCompare(b,'ja'));detailRow.hidden=false;detailHeading.textContent=activeGenre==='スポーツ'?'競技':activeGenre==='ゲーム'?'作品・ジャンル':'作品';detailFilters.replaceChildren();const add=(value,label)=>{const button=document.createElement('button');button.className='filter detail-filter';button.type='button';button.dataset.detail=value;button.setAttribute('aria-pressed',String(activeDetail===value));button.textContent=label;button.addEventListener('click',()=>{activeDetail=value;renderDetails();render()});detailFilters.append(button)};add('all','すべて');options.forEach(value=>add(value,value));}
-    function render(){const q=search.value.trim().toLowerCase();const shown=entries.filter(e=>(activeOrigin==='all'||e.origin===activeOrigin)&&(activeGenre==='all'||e.genres.includes(activeGenre))&&(activeDetail==='all'||e.details?.[activeGenre]===activeDetail)&&`${e.name} ${e.description} ${e.keywords} ${Object.values(e.details).join(' ')}`.toLowerCase().includes(q));lastShown=shown;visibleCount.textContent=`${shown.length} / ${entries.length} 件`;cards.innerHTML=shown.length?shown.map(e=>`<article class="card" data-card-id="${e.id}"><div class="card-top"><span class="tag">${e.label}</span>${e.genres.map(genre=>`<span class="genre-tag">${genre}</span>`).join('')}${Object.entries(e.details).map(([genre,value])=>`<span class="genre-tag detail-tag">${value}</span>`).join('')}<span class="card-id">${e.id}</span></div><h3>${e.name}</h3><p>${e.description}</p>${e.source ? `<a class="timeline-source" href="${e.source}" target="_blank" rel="noopener noreferrer">元ネタの参考資料 ↗</a>` : ""}<div class="card-foot"><span>${e.honor||"CURATOR'S SAMPLE"}</span><span aria-hidden="true">↗</span></div></article>`).join(''):'<div class="empty"><strong>該当する収蔵品はありません</strong>検索語を変えてお試しください。</div>';}
-    document.querySelectorAll('.origin-filter').forEach(btn=>btn.addEventListener('click',()=>{activeOrigin=btn.dataset.origin;document.querySelectorAll('.origin-filter').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render()}));document.querySelectorAll('.genre-filter').forEach(btn=>btn.addEventListener('click',()=>{activeGenre=btn.dataset.genre;activeDetail='all';document.querySelectorAll('.genre-filter').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));renderDetails();render()}));search.addEventListener('input',render);clearFiltersButton.addEventListener('click',()=>{activeOrigin='all';activeGenre='all';activeDetail='all';search.value='';document.querySelectorAll('.origin-filter,.genre-filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.origin==='all'||b.dataset.genre==='all')));renderDetails();render()});surpriseButton.addEventListener('click',()=>{if(!lastShown.length)return;const picked=lastShown[Math.floor(Math.random()*lastShown.length)];const card=cards.querySelector(`[data-card-id="${picked.id}"]`);card?.scrollIntoView({behavior:'smooth',block:'center'});card?.classList.add('card-picked');setTimeout(()=>card?.classList.remove('card-picked'),1500)});renderHallOfFame();renderDetails();render();
+        let catalogPage=1, catalogSize=10, catalogFilterKey='';
+    const catalogSizeSelect=document.getElementById('catalog-size');
+    const catalogRange=document.getElementById('catalog-range');
+    const catalogNav=document.getElementById('catalog-pages');
+    function drawCatalogPages(totalPages){
+      catalogNav.replaceChildren();
+      const add=(label,page,description,disabled=false)=>{
+        const button=document.createElement('button');
+        button.type='button';button.textContent=label;button.disabled=disabled;
+        button.setAttribute('aria-label',description);
+        if(page===catalogPage && !disabled) button.setAttribute('aria-current','page');
+        button.addEventListener('click',()=>{
+          catalogPage=page;render();
+          document.getElementById('catalog-controls').scrollIntoView({block:'start',behavior:'auto'});
+        });
+        catalogNav.append(button);
+      };
+      add('‹',catalogPage-1,'前のページ',catalogPage===1);
+      const pages=new Set([1,totalPages,catalogPage-1,catalogPage,catalogPage+1]);
+      if(catalogPage<=3) for(let i=1;i<=Math.min(5,totalPages);i++) pages.add(i);
+      if(catalogPage>=totalPages-2) for(let i=Math.max(1,totalPages-4);i<=totalPages;i++) pages.add(i);
+      let previous=0;
+      for(const page of [...pages].filter(p=>p>=1&&p<=totalPages).sort((a,b)=>a-b)){
+        if(previous && page-previous>1){
+          if(page-previous===2) add(String(previous+1),previous+1,(previous+1)+'ページ');
+          else {const gap=document.createElement('span');gap.textContent='…';gap.setAttribute('aria-hidden','true');catalogNav.append(gap);}
+        }
+        add(String(page),page,page+'ページ');previous=page;
+      }
+      add('›',catalogPage+1,'次のページ',catalogPage===totalPages);
+    }
+    function render(){
+      const q=search.value.trim().toLowerCase();
+      const filterKey=JSON.stringify([q,activeOrigin,activeGenre,activeDetail]);
+      if(filterKey!==catalogFilterKey){catalogPage=1;catalogFilterKey=filterKey;}
+      const shown=entries.filter(e=>
+        (activeOrigin==='all'||e.origin===activeOrigin)&&
+        (activeGenre==='all'||e.genres.includes(activeGenre))&&
+        (activeDetail==='all'||e.details?.[activeGenre]===activeDetail)&&
+        [e.name,e.description,e.keywords,Object.values(e.details||{}).join(' ')].join(' ').toLowerCase().includes(q)
+      );
+      lastShown=shown;
+      const pages=Math.max(1,Math.ceil(shown.length/catalogSize));
+      catalogPage=Math.min(catalogPage,pages);
+      const offset=(catalogPage-1)*catalogSize, visible=shown.slice(offset,offset+catalogSize);
+      visibleCount.textContent=shown.length+' / '+entries.length+' 件';
+      catalogRange.textContent=shown.length?(offset+1)+'〜'+(offset+visible.length)+'件を表示':'0件を表示';
+      cards.innerHTML=visible.length?visible.map(e=>`<article class="card" data-card-id="${e.id}"><div class="card-top"><span class="tag">${e.label}</span>${e.genres.map(genre=>`<span class="genre-tag">${genre}</span>`).join('')}${Object.entries(e.details).map(([genre,value])=>`<span class="genre-tag detail-tag">${value}</span>`).join('')}<span class="card-id">${e.id}</span></div><h3>${e.name}</h3><p>${e.description}</p>${e.source ? `<a class="timeline-source" href="${e.source}" target="_blank" rel="noopener noreferrer">元ネタの参考資料 ↗</a>` : ""}<div class="card-foot"><span>${e.honor||"CURATOR'S SAMPLE"}</span><span aria-hidden="true">↗</span></div></article>`).join(''):'<div class="empty"><strong>該当する収蔵品はありません</strong>検索語を変えてお試しください。</div>';
+      drawCatalogPages(pages);
+    }
+    catalogSizeSelect.addEventListener('change',()=>{catalogSize=Number(catalogSizeSelect.value);catalogPage=1;render();});
+
+    document.querySelectorAll('.origin-filter').forEach(btn=>btn.addEventListener('click',()=>{activeOrigin=btn.dataset.origin;document.querySelectorAll('.origin-filter').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render()}));document.querySelectorAll('.genre-filter').forEach(btn=>btn.addEventListener('click',()=>{activeGenre=btn.dataset.genre;activeDetail='all';document.querySelectorAll('.genre-filter').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));renderDetails();render()}));search.addEventListener('input',render);clearFiltersButton.addEventListener('click',()=>{activeOrigin='all';activeGenre='all';activeDetail='all';search.value='';document.querySelectorAll('.origin-filter,.genre-filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.origin==='all'||b.dataset.genre==='all')));renderDetails();render()});surpriseButton.addEventListener('click',()=>{if(!lastShown.length)return;const picked=lastShown[Math.floor(Math.random()*lastShown.length)];catalogPage=Math.floor(lastShown.indexOf(picked)/catalogSize)+1;render();const card=cards.querySelector(`[data-card-id="${picked.id}"]`);card?.scrollIntoView({behavior:'smooth',block:'center'});card?.classList.add('card-picked');setTimeout(()=>card?.classList.remove('card-picked'),1500)});renderHallOfFame();renderDetails();render();
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
