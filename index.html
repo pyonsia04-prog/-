@@ -155,7 +155,7 @@
       <p class="timeline-note">掲載年は、作品・発言・動画などの元ネタの初出、またはネット上でミームとして広まった時期です。両者が異なる場合は、各項目にどちらの年かを記載しています。出典リンクから確認できます。</p>
 </section>
         <section id="community" class="wrap">
-      <div class="section-head"><div><div class="section-kicker">Community</div><h2>交流広場</h2></div><p>クイズに挑戦して、感想やお気に入りを楽しみましょう。</p></div>
+      <div class="section-head"><div><div class="section-kicker">Community</div><h2>交流広場</h2></div><p>クイズに挑戦して、感想やお気に入りを楽しみましょう。</p><a class="quiet-button" href="#badge-catalog">バッジ図鑑を見る ↘</a></div>
       <div class="community-grid">
         <div class="community-panel" id="meme-quiz">
           <h3>ミームクイズ</h3><p>図鑑の説明やセリフの手がかりから元ネタを選ぶ、全10問のクイズです。</p>
@@ -169,7 +169,7 @@
           <h3>マイプロフィール</h3><p class="community-muted">このブラウザーに保存します。別の端末へはファイルで移行できます。</p>
           <label for="profile-name">表示名</label><input id="profile-name" maxlength="30" placeholder="名前を入力">
           <div class="community-actions"><button id="profile-save" type="button">保存</button><button id="profile-export" type="button">記録を保存</button><label for="profile-import">記録を読み込む</label><input id="profile-import" type="file" accept=".json,application/json"></div>
-          <h4>獲得バッジ</h4><p id="profile-badges"></p>
+          <h4>獲得バッジ</h4><p id="profile-badges"></p><details id="badge-catalog" open><summary>バッジ図鑑 <span id="badge-count"></span></summary><p class="community-muted">全バッジの条件と獲得状況を確認できます。獲得したバッジは記録に残ります。</p><ul id="badge-list" class="badge-list"></ul></details>
           <details><summary>お気に入り</summary><ul id="profile-favorites" class="community-list"></ul></details>
           <details><summary>投票・申請履歴</summary><p class="community-muted">この機能の利用開始後の人気投票と、申請フォームを開いた記録や手動の送信記録です。</p><ul id="profile-history" class="community-list"></ul></details>
         </div>
@@ -194,6 +194,7 @@
 
     <section id="patch-notes" class="wrap" aria-labelledby="patch-title">
       <div class="section-head"><div><div class="section-kicker">Release notes</div><h2 id="patch-title">パッチノート</h2></div><p>図鑑と年表の更新履歴です。</p></div>
+      <article class="patch-entry"><div class="patch-version">Ver. 1.8</div><h3>バッジ図鑑を追加</h3><ul><li>全10種類のバッジの獲得条件、進捗、獲得状況をプロフィールから確認できます。</li><li>お気に入り、クイズ、投票、申請のバッジを追加しました。獲得済みバッジは記録に残ります。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.7</div><h3>交流広場と今日のミームを追加</h3><ul><li>10問のミームクイズと公開結果のランキングを追加しました。</li><li>コメント、通報、管理用の非表示機能を追加しました。</li><li>ブラウザー保存のプロフィール、お気に入り、投票・申請操作の履歴、バッジを追加しました。</li><li>日本時間で毎日切り替わる今日のミームをトップに掲載しました。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.6</div><h3>図鑑のページ切り替えと X リンクを追加</h3><ul><li>図鑑を10件・50件・100件ずつ表示できるようにしました。</li><li>ページ番号と前へ・次へボタンを追加しました。検索や絞り込みを変更すると1ページ目に戻ります。</li><li>フッターに公式 X アカウントへのリンクを追加しました。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.5</div><h3>殿堂入り済みを投票候補から除外</h3><p>公式殿堂入りと過去の月間殿堂入りは、以後の月間投票に表示されません。</p></article>

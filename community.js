@@ -7,11 +7,12 @@
   const prefix='MEMEHALL-COMMUNITY/1 ';
   const owner='pyonsia04-prog';
   const storageKey='memehall-community-v1';
-  const empty=()=>({name:'',favorites:[],votes:[],requests:[],rounds:[]});
+  const empty=()=>({name:'',favorites:[],votes:[],requests:[],rounds:[],earned:[]});
   function normalize(value){
     const p=empty();
     if(!value || typeof value!=='object') return p;
     p.name=String(value.name||'').slice(0,30);
+    p.earned=Array.isArray(value.earned)?value.earned.filter(id=>typeof id==='string'):[];
     p.favorites=Array.isArray(value.favorites)?[...new Set(value.favorites.filter(id=>byId.has(id)))]:[];
     p.votes=Array.isArray(value.votes)?value.votes.filter(v=>v&&byId.has(v.id)&&['人気','月間'].includes(v.type)).slice(-500):[];
     p.requests=Array.isArray(value.requests)?value.requests.filter(v=>v&&typeof v.date==='string').slice(-200):[];
@@ -50,20 +51,46 @@
       b.setAttribute('aria-pressed',String(on));
     });
   }
-  function badges(){
-    const best=Math.max(0,...profile.rounds.map(r=>r.score));
+  function badgeDefinitions(p){
+    const best=Math.max(0,...p.rounds.map(r=>r.score));
+    const submitted=p.requests.filter(r=>r.kind==='submitted').length;
     return [
-      profile.favorites.length>0&&'収集家',
-      profile.favorites.length>=5&&'コレクター',
-      profile.rounds.length>0&&'クイズ参加',
-      best>=5&&'クイズ通',
-      best===10&&'クイズ満点',
-      profile.votes.length>0&&'投票参加'
-    ].filter(Boolean);
+      ['collector','収集家','☆','お気に入りを1件登録する',p.favorites.length,1],
+      ['collection5','コレクター','◇','お気に入りを5件登録する',p.favorites.length,5],
+      ['collection10','図鑑コレクター','◆','お気に入りを10件登録する',p.favorites.length,10],
+      ['quiz','クイズ参加','?','クイズを1回完走する',p.rounds.length,1],
+      ['quiz5','クイズ通','◎','クイズで5問以上正解する',best,5],
+      ['quiz10','クイズ満点','★','クイズで10問正解する',best,10],
+      ['quizRounds','クイズ常連','♜','クイズを5回完走する',p.rounds.length,5],
+      ['vote','投票参加','✓','人気投票を1回記録する',p.votes.length,1],
+      ['vote5','投票常連','✦','投票を5回記録する',p.votes.length,5],
+      ['request','リクエスト参加','✉','申請送信を履歴に記録する',submitted,1]
+    ].map(([id,name,icon,condition,current,target])=>({id,name,icon,condition,current,target}));
+  }
+  function renderBadges(){
+    const definitions=badgeDefinitions(profile);
+    const previous=new Set(profile.earned);
+    for(const b of definitions)if(b.current>=b.target)previous.add(b.id);
+    const earned=definitions.filter(b=>previous.has(b.id));
+    const ids=earned.map(b=>b.id);
+    if(JSON.stringify(ids)!==JSON.stringify(profile.earned)){
+      profile.earned=ids;try{localStorage.setItem(storageKey,JSON.stringify(profile));}catch{}
+    }
+    $('profile-badges').textContent=earned.map(b=>b.name).join(' ・ ')||'まだありません';
+    $('badge-count').textContent=earned.length+' / '+definitions.length+' 個獲得';
+    const list=$('badge-list');list.replaceChildren();
+    for(const b of definitions){
+      const unlocked=previous.has(b.id);
+      const item=node('li',undefined,'badge-card'+(unlocked?' is-earned':''));
+      const icon=node('span',b.icon,'badge-icon');icon.setAttribute('aria-hidden','true');
+      const body=node('div');body.append(node('strong',b.name),node('p',b.condition),node('span',unlocked?'獲得済み':'未獲得 ・ '+Math.min(b.current,b.target)+' / '+b.target,'badge-state'));
+      const progress=node('progress');progress.max=b.target;progress.value=unlocked?b.target:Math.min(b.current,b.target);progress.setAttribute('aria-label',b.name+'の獲得進捗');body.append(progress);
+      item.append(icon,body);list.append(item);
+    }
   }
   function renderProfile(){
     $('profile-name').value=profile.name;
-    $('profile-badges').textContent=badges().join(' ・ ')||'まだありません';
+    renderBadges();
     const fav=$('profile-favorites');fav.replaceChildren();
     for(const id of profile.favorites){
       const li=node('li',byId.get(id).name+' ');
