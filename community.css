@@ -1,0 +1,25 @@
+.community-panel{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:22px;margin:14px 0}
+.community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.community-actions,.card-community-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.community-panel button,.card-community-actions button,.daily-panel button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:var(--white);color:var(--ink)}
+.community-panel button:hover,.card-community-actions button:hover,.daily-panel button:hover{background:var(--blue-soft)}
+.community-panel button:disabled{opacity:.5;cursor:default}
+.community-panel input,.community-panel select,.community-panel textarea{font:inherit;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
+.community-panel textarea,.community-panel select{width:100%}
+.community-panel label{display:block;margin:10px 0 5px;font-weight:650}
+.community-panel h3,.daily-panel h2{margin:4px 0 10px}
+.community-panel p,.community-panel li{overflow-wrap:anywhere}
+.community-muted{color:var(--muted);font-size:14px}
+.community-list{display:grid;gap:8px;padding:0;list-style:none}
+.community-item{padding:12px;border:1px solid var(--line);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.community-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.community-answers button{text-align:left}
+.community-answers button.correct{background:#e0f2df;color:#24542c}
+.community-answers button.incorrect{background:#fae3df;color:#822d24}
+.daily-panel{background:var(--blue-soft);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,42px)}
+.daily-panel .section-kicker{margin-bottom:8px}
+.daily-panel p{max-width:780px}
+.community-panel a{color:var(--blue);text-decoration:underline}
+.community-panel details{margin-top:12px}
+.community-panel summary{cursor:pointer;font-weight:650}
+@media(max-width:720px){.community-grid,.community-answers{grid-template-columns:1fr}.community-panel{padding:15px}}
