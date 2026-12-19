@@ -42,7 +42,7 @@
 .monthly-archive-select{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:white;color:var(--ink)}
 @media(max-width:620px){.monthly-winners{grid-template-columns:1fr}.monthly-panel{padding:14px}.monthly-scroll .vote-button{font-size:11px;padding:0 8px}}
 </style>
-<style id="catalog-style">.catalog-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0;color:var(--muted)}.catalog-controls span{margin-right:auto}.catalog-controls select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:white}.catalog-pages{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}.catalog-pages button,.catalog-pages span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;font:inherit;color:var(--muted)}.catalog-pages button{border:0;border-radius:50%;background:transparent;cursor:pointer}.catalog-pages button:hover:not(:disabled){background:var(--blue-soft)}.catalog-pages button[aria-current="page"]{background:var(--ink);color:white}.catalog-pages button:disabled{opacity:.35;cursor:default}.footer-socials{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:16px}.footer-socials .x-link{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#111;color:white}</style><link rel="stylesheet" href="community.css"></head>
+<style id="catalog-style">.catalog-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0;color:var(--muted)}.catalog-controls span{margin-right:auto}.catalog-controls select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:white}.catalog-pages{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}.catalog-pages button,.catalog-pages span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;font:inherit;color:var(--muted)}.catalog-pages button{border:0;border-radius:50%;background:transparent;cursor:pointer}.catalog-pages button:hover:not(:disabled){background:var(--blue-soft)}.catalog-pages button[aria-current="page"]{background:var(--ink);color:white}.catalog-pages button:disabled{opacity:.35;cursor:default}.footer-socials{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:16px}.footer-socials .x-link{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#111;color:white}</style><link rel="stylesheet" href="community.css?v=1.9"></head>
 <body>
   <div class="topline"></div>
   <header>
@@ -169,7 +169,16 @@
           <h3>マイプロフィール</h3><p class="community-muted">このブラウザーに保存します。別の端末へはファイルで移行できます。</p>
           <label for="profile-name">表示名</label><input id="profile-name" maxlength="30" placeholder="名前を入力">
           <div class="community-actions"><button id="profile-save" type="button">保存</button><button id="profile-export" type="button">記録を保存</button><label for="profile-import">記録を読み込む</label><input id="profile-import" type="file" accept=".json,application/json"></div>
-          <h4>獲得バッジ</h4><p id="profile-badges"></p><details id="badge-catalog" open><summary>バッジ図鑑 <span id="badge-count"></span></summary><p class="community-muted">全バッジの条件と獲得状況を確認できます。獲得したバッジは記録に残ります。</p><ul id="badge-list" class="badge-list"></ul></details>
+          <h4>獲得バッジ</h4><p id="profile-badges"></p><details id="badge-catalog" open><summary>バッジ図鑑 <span id="badge-count">全10種類</span></summary><p class="community-muted">全バッジの条件と獲得状況を確認できます。獲得したバッジは記録に残ります。</p><ul id="badge-list" class="badge-list"><li class="badge-card"><span class="badge-icon" aria-hidden="true">☆</span><div><strong>収集家</strong><p>お気に入りを1件登録する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">◇</span><div><strong>コレクター</strong><p>お気に入りを5件登録する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">◆</span><div><strong>図鑑コレクター</strong><p>お気に入りを10件登録する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">?</span><div><strong>クイズ参加</strong><p>クイズを1回完走する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">◎</span><div><strong>クイズ通</strong><p>クイズで5問以上正解する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">★</span><div><strong>クイズ満点</strong><p>クイズで10問正解する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">♜</span><div><strong>クイズ常連</strong><p>クイズを5回完走する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">✓</span><div><strong>投票参加</strong><p>人気投票を1回記録する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">✦</span><div><strong>投票常連</strong><p>投票を5回記録する</p></div></li>
+<li class="badge-card"><span class="badge-icon" aria-hidden="true">✉</span><div><strong>リクエスト参加</strong><p>申請送信を履歴に記録する</p></div></li></ul></details>
           <details><summary>お気に入り</summary><ul id="profile-favorites" class="community-list"></ul></details>
           <details><summary>投票・申請履歴</summary><p class="community-muted">この機能の利用開始後の人気投票と、申請フォームを開いた記録や手動の送信記録です。</p><ul id="profile-history" class="community-list"></ul></details>
         </div>
@@ -194,6 +203,7 @@
 
     <section id="patch-notes" class="wrap" aria-labelledby="patch-title">
       <div class="section-head"><div><div class="section-kicker">Release notes</div><h2 id="patch-title">パッチノート</h2></div><p>図鑑と年表の更新履歴です。</p></div>
+      <article class="patch-entry"><div class="patch-version">Ver. 1.9</div><h3>バッジ一覧の表示を修正</h3><p>バッジ名と獲得条件をページに直接表示し、読み込み時も一覧を確認できるようにしました。</p></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.8</div><h3>バッジ図鑑を追加</h3><ul><li>全10種類のバッジの獲得条件、進捗、獲得状況をプロフィールから確認できます。</li><li>お気に入り、クイズ、投票、申請のバッジを追加しました。獲得済みバッジは記録に残ります。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.7</div><h3>交流広場と今日のミームを追加</h3><ul><li>10問のミームクイズと公開結果のランキングを追加しました。</li><li>コメント、通報、管理用の非表示機能を追加しました。</li><li>ブラウザー保存のプロフィール、お気に入り、投票・申請操作の履歴、バッジを追加しました。</li><li>日本時間で毎日切り替わる今日のミームをトップに掲載しました。</li></ul></article>
       <article class="patch-entry"><div class="patch-version">Ver. 1.6</div><h3>図鑑のページ切り替えと X リンクを追加</h3><ul><li>図鑑を10件・50件・100件ずつ表示できるようにしました。</li><li>ページ番号と前へ・次へボタンを追加しました。検索や絞り込みを変更すると1ページ目に戻ります。</li><li>フッターに公式 X アカウントへのリンクを追加しました。</li></ul></article>
@@ -843,7 +853,7 @@
 })();
 
 </script>
-<script src="community.js"></script>
+<script src="community.js?v=1.9"></script>
 </body>
 </html>
 
